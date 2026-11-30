@@ -74,7 +74,7 @@ jobs:
         run: |
           for app in api admin; do
             echo "── biladi-$app: latest deployments ──"
-            (cd apps/$app && pnpm exec wrangler deployments list | tail -14)
+            (cd apps/$app && pnpm exec wrangler deployments list | tail -14) || echo "biladi-$app is not deployed yet (first release)"
           done
       - name: Pending D1 migrations must be exactly the allowed ones
         if: inputs.mode == 'deploy'

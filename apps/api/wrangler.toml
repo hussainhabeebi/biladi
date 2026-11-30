@@ -16,18 +16,18 @@ routes = [
 # ── KV Namespaces ────────────────────────────────────────────────
 [[kv_namespaces]]
 binding    = "SESSIONS_KV"
-id         = "REPLACE_WITH_SESSIONS_KV_ID"
-preview_id = "REPLACE_WITH_SESSIONS_KV_ID"
+id         = "d1251427d68e4217a421a34f489de2d1"
+preview_id = "d1251427d68e4217a421a34f489de2d1"
 
 [[kv_namespaces]]
 binding    = "TENANT_CACHE_KV"
-id         = "REPLACE_WITH_TENANT_CACHE_KV_ID"
-preview_id = "REPLACE_WITH_TENANT_CACHE_KV_ID"
+id         = "1ef168a9580049a3b8c3ffea2b1a74f5"
+preview_id = "1ef168a9580049a3b8c3ffea2b1a74f5"
 
 [[kv_namespaces]]
 binding    = "FARE_CACHE_KV"
-id         = "REPLACE_WITH_FARE_CACHE_KV_ID"
-preview_id = "REPLACE_WITH_FARE_CACHE_KV_ID"
+id         = "f817aa44b63a4f3b9c42049468d64108"
+preview_id = "f817aa44b63a4f3b9c42049468d64108"
 
 # ── R2 Buckets ───────────────────────────────────────────────────
 [[r2_buckets]]
