@@ -81,9 +81,18 @@ jobs:
           if (config.name !== 'biladi-web' || config.main !== '.open-next/worker.js') {
             throw new Error('Unexpected public website Worker target');
           }
-          const bindings = ['d1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'services', 'hyperdrive', 'durable_objects', 'migrations', 'routes', 'env'];
+          const bindings = ['d1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'services', 'hyperdrive', 'durable_objects', 'migrations', 'env'];
           if (bindings.some(key => key in config)) {
-            throw new Error('Additional bindings/routes/environments require release review');
+            throw new Error('Additional bindings/environments require release review');
+          }
+          // Only the two public website domains may be attached.
+          const routes = JSON.stringify(config.routes ?? []);
+          const allowedRoutes = JSON.stringify([
+            { pattern: 'biladibookings.com', custom_domain: true },
+            { pattern: 'www.biladibookings.com', custom_domain: true },
+          ]);
+          if (routes !== allowedRoutes) {
+            throw new Error('Website routes must be exactly biladibookings.com and www.biladibookings.com');
           }
           JS
       - name: Deploy existing public website Worker only
