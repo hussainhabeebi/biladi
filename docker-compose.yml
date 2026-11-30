@@ -1,0 +1,16 @@
+version: "3.9"
+
+# The database is Cloudflare D1. For local development use wrangler's local D1:
+#   pnpm db:migrate:local   then   pnpm --filter @biladibooking/api dev
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+
+volumes:
+  redis_data:

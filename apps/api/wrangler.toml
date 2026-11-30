@@ -1,0 +1,104 @@
+name = "biladi-api"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+compatibility_flags = ["nodejs_compat"]
+# account_id: set via the CLOUDFLARE_ACCOUNT_ID env var / GitHub secret (BILADI LINKS LLC Cloudflare account)
+workers_dev = false
+
+# ── Custom Domain ────────────────────────────────────────────────
+# api.biladibookings.com is dedicated to this Worker. Use a Worker Custom Domain
+# instead of a route that depends on a separate proxied DNS origin record.
+# This prevents Cloudflare 530 / error 1016 (Origin DNS error).
+routes = [
+  { pattern = "api.biladibookings.com", custom_domain = true }
+]
+
+# ── KV Namespaces ────────────────────────────────────────────────
+[[kv_namespaces]]
+binding    = "SESSIONS_KV"
+id         = "REPLACE_WITH_SESSIONS_KV_ID"
+preview_id = "REPLACE_WITH_SESSIONS_KV_ID"
+
+[[kv_namespaces]]
+binding    = "TENANT_CACHE_KV"
+id         = "REPLACE_WITH_TENANT_CACHE_KV_ID"
+preview_id = "REPLACE_WITH_TENANT_CACHE_KV_ID"
+
+[[kv_namespaces]]
+binding    = "FARE_CACHE_KV"
+id         = "REPLACE_WITH_FARE_CACHE_KV_ID"
+preview_id = "REPLACE_WITH_FARE_CACHE_KV_ID"
+
+# ── R2 Buckets ───────────────────────────────────────────────────
+[[r2_buckets]]
+binding     = "DOCUMENTS_R2"
+bucket_name = "biladi-documents"
+
+[[r2_buckets]]
+binding     = "PUBLIC_ASSETS_R2"
+bucket_name = "biladi-public"
+
+# ── Queues ───────────────────────────────────────────────────────
+[[queues.producers]]
+binding = "BOOKING_QUEUE"
+queue   = "biladi-bookings"
+
+[[queues.producers]]
+binding = "NOTIFY_QUEUE"
+queue   = "biladi-notifications"
+
+[[queues.consumers]]
+queue             = "biladi-bookings"
+max_batch_size    = 10
+max_batch_timeout = 5
+max_retries       = 3
+
+[[queues.consumers]]
+queue             = "biladi-notifications"
+max_batch_size    = 50
+max_batch_timeout = 2
+
+# ── D1 (SQLite) — the only database ───────────────────────────────
+# Create once:  pnpm exec wrangler d1 create biladi-db   → paste the database_id below.
+# Migrations:   pnpm db:migrate   (wrangler d1 migrations apply biladi-db --remote)
+[[d1_databases]]
+binding         = "DB"
+database_name   = "biladi-db"
+database_id     = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir  = "../../packages/db/drizzle/d1"
+
+# ── Durable Objects (per-tenant rate limiter) ─────────────────────
+[[durable_objects.bindings]]
+name       = "TENANT_RATE_LIMITER"
+class_name = "TenantRateLimiter"
+
+# new_sqlite_classes required for free plan Durable Objects
+[[migrations]]
+tag                = "v1"
+new_sqlite_classes = ["TenantRateLimiter"]
+
+# ── Cron: fare-alert sweep (re-checks alert routes nobody searched lately) ──
+# and, hourly, the manual fares Google Sheet sync (SHEET_SYNC_CRON in src/index.ts).
+[triggers]
+crons = ["17 */4 * * *", "41 * * * *"]
+
+# ── Environment Variables (non-secret) ───────────────────────────
+[vars]
+ENVIRONMENT          = "production"
+PLATFORM_TENANT_SLUG = "biladi"
+
+# Wrangler requires this block for `wrangler preview` in Cloudflare Workers Builds.
+[previews]
+
+# ── Secrets (set via `wrangler secret put <NAME>`) ────────────────
+# JWT_SECRET, RIYA_API_KEY, RIYA_API_SECRET, RIYA_API_BASE_URL,
+# TRIPJACK_API_KEY, TRIPJACK_API_BASE_URL, TRIPJACK_PROXY_KEY, SERP_API_KEY, DUFFEL_API_KEY,
+# RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
+# NOMOD_API_KEY, NOMOD_API_SECRET, NOMOD_WEBHOOK_SECRET,
+# PHONEPE_CLIENT_ID, PHONEPE_CLIENT_SECRET, PHONEPE_CLIENT_VERSION, PHONEPE_ENV,
+# PHONEPE_WEBHOOK_USERNAME, PHONEPE_WEBHOOK_PASSWORD,
+# RESEND_API_KEY,
+# WHATSAPP_CLOUD_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_APP_SECRET, WHATSAPP_VERIFY_TOKEN,
+# VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT,
+# LEADVYNE_API_KEY, LEADVYNE_API_SECRET, LEADVYNE_BASE_URL,
+# LEADVYNE_INSTANCE_ID, LEADVYNE_WEBHOOK_SECRET

@@ -1,0 +1,95 @@
+name: Public website checks and deployment
+
+on:
+  push:
+    branches: [main]
+    # A workflow-only safety PR must not deploy. Shared/backend changes require
+    # a separately reviewed release; do not broaden these paths casually.
+    paths:
+      - 'apps/web/**'
+      - 'packages/ui/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/ui/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: biladi-web-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Authorized public journey search diagnosis (no bookings)
+        if: github.event_name == 'pull_request' && github.head_ref == 'fix/journey-search-results'
+        run: python scripts/journey-search-diagnostic.py
+      - run: pnpm install --frozen-lockfile
+      - name: Supplier baggage fixture regressions (no live calls)
+        run: node --test packages/suppliers/test/*.test.cjs
+      - name: Baggage quote/apply security tests
+        run: |
+          node node_modules/typescript/bin/tsc --noEmit -p apps/api/tsconfig.json
+          node --import ./packages/db/node_modules/tsx/dist/loader.mjs --test apps/api/test/baggage-quote.test.ts
+      - name: Passenger date validation regression tests
+        run: node --test apps/web/test/*.test.cjs
+      - name: Install isolated browser test tools
+        run: npm install --prefix "$RUNNER_TEMP/passenger-date-qa" --no-save --ignore-scripts @playwright/test@1.64.1 esbuild@0.25.12
+      - name: Atomic booking price concurrency fixtures (D1 / SQLite)
+        run: node --import ./packages/db/node_modules/tsx/dist/loader.mjs --test apps/api/test/booking-price-lock.test.ts
+      - name: Install test browser
+        run: node "$RUNNER_TEMP/passenger-date-qa/node_modules/playwright/cli.js" install --with-deps chromium
+      - name: Native passenger date input browser regression
+        run: node apps/web/test/passenger-dates-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - name: Checkout baggage browser regression
+        run: node apps/web/test/checkout-baggage-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - name: Journey search filter browser regression
+        run: node apps/web/test/journey-filters-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - name: Akbar round-trip / multi-city journey browser checks
+        run: node apps/web/test/journey-akbar-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - name: Akbar checkout baggage browser checks
+        run: node apps/web/test/akbar-baggage-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - name: Journey stops filter browser checks
+        run: node apps/web/test/journey-stops-browser.cjs "$RUNNER_TEMP/passenger-date-qa"
+      - run: pnpm --filter @biladibooking/web typecheck
+      - name: Build public website only
+        working-directory: apps/web
+        run: pnpm exec opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+        env:
+          NEXT_PUBLIC_API_URL: https://api.biladibookings.com
+          NEXT_PUBLIC_PORTAL_URL: https://portal.biladibookings.com
+      - name: Verify the single permitted deployment target
+        working-directory: apps/web
+        run: |
+          node --input-type=module <<'JS'
+          import { readFileSync } from 'node:fs';
+          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+          if (config.name !== 'biladi-web' || config.main !== '.open-next/worker.js') {
+            throw new Error('Unexpected public website Worker target');
+          }
+          const bindings = ['d1_databases', 'kv_namespaces', 'r2_buckets', 'queues', 'services', 'hyperdrive', 'durable_objects', 'migrations', 'routes', 'env'];
+          if (bindings.some(key => key in config)) {
+            throw new Error('Additional bindings/routes/environments require release review');
+          }
+          JS
+      - name: Deploy existing public website Worker only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: apps/web
+        run: pnpm exec wrangler deploy --config wrangler.jsonc --name biladi-web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

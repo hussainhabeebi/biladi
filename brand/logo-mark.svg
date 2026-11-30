@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="BILADI BOOKING">
+  <rect width="512" height="512" rx="96" fill="#101D35"/>
+  <!-- Najdi-style arch: "Biladi" (my homeland) as a gateway -->
+  <path d="M146 404 V236 C146 166 196 118 256 104 C316 118 366 166 366 236 V404" fill="none" stroke="#D5AD57" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Inner "B" formed by two bowls -->
+  <path d="M222 192 H262 C292 192 310 208 310 232 C310 254 294 268 270 270 H222 Z M222 270 H276 C306 270 324 288 324 314 C324 342 304 360 272 360 H222 Z" fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linejoin="round"/>
+  <line x1="222" y1="182" x2="222" y2="370" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round"/>
+  <!-- Flight path crossing the arch -->
+  <path d="M104 330 C180 300 300 230 410 150" fill="none" stroke="#D5AD57" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 22"/>
+  <!-- Eight-point star at the keystone -->
+  <g transform="translate(256 62)" fill="#D5AD57">
+    <rect x="-17" y="-17" width="34" height="34"/>
+    <rect x="-17" y="-17" width="34" height="34" transform="rotate(45)"/>
+  </g>
+</svg>

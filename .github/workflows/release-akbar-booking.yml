@@ -1,0 +1,441 @@
+name: Release - Akbar API booking (API + Admin only, no migrations)
+
+# Manual, scoped release of PR #45 (Akbar B2B Revamp API booking + Akbar certification logs).
+#
+#   API   (biladi-api)   = live API tree   (api_base_sha)   + PR #45's API / supplier files only
+#   Admin (biladi-admin) = live Admin tree (admin_base_sha) + PR #45's Admin files only
+#
+# Never runs database migrations. Never builds or deploys the website, portal, or any
+# PhonePe / Nomod / wallet / checkout code: the job fails if the PR diff touches a file
+# outside the allowlists below. Akbar API booking ships OFF (Admin → Integrations →
+# Akbar "API booking" = Off) and stays blocked on PRODUCTION credentials unless the Worker
+# variable AKBAR_API_BOOKING_PRODUCTION=approved is set — this workflow never sets it.
+#
+# mode=deploy   : verify, build, test, then deploy the selected components.
+# mode=rollback : `wrangler rollback` each selected component to the given version ID
+#                 (printed as "rollback target" by the deploy run).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'deploy or rollback'
+        required: true
+        type: choice
+        options: [deploy, rollback]
+        default: deploy
+      components:
+        description: 'Which Workers'
+        required: true
+        type: choice
+        options: [api-and-admin, api, admin]
+        default: api-and-admin
+      api_base_sha:
+        description: 'Commit the live biladi-api was built from (deployments list message "… <sha> on …")'
+        required: true
+        # Live API = this commit's tree (PR #83 release, API version 8506d800). Update after every release.
+        default: 'cfcb5cde75ec38ba6a9748f1415be9cc439fcf24'
+      admin_base_sha:
+        description: 'Commit the live biladi-admin was built from (last full deploy)'
+        required: true
+        default: '1402e86570d1698b4e1f080dae4009da2405c364'
+      pr_base_sha:
+        description: 'PR #45 base commit'
+        required: true
+        default: 'be140d63c218ad113b85f84b1ba5f802012a41de'
+      pr_head_sha:
+        description: 'PR #45 head commit (must be on main)'
+        required: true
+      admin_files_base_sha:
+        description: 'Admin only: commit whose Akbar Admin files are live (deploy message "Akbar-API-booking-admin-<sha>-on-…"); blank = pr_base_sha'
+        required: false
+        # PR #73 release (Admin version c509f556). Update after every Admin release.
+        default: 'cc0852f6f52994cf6dc0f18c44dbed59bcd71cb2'
+      keep_search_analytics_admin:
+        description: 'Admin: keep the live Search analytics Admin page (set true once release-search-analytics.yml has deployed Admin)'
+        required: false
+        type: boolean
+        default: false
+      api_rollback_version:
+        description: 'rollback only: biladi-api version ID to restore'
+        required: false
+        default: ''
+      admin_rollback_version:
+        description: 'rollback only: biladi-admin version ID to restore'
+        required: false
+        default: ''
+      authorization:
+        description: 'Type DEPLOY_AKBAR_BOOKING_NO_MIGRATIONS (deploy) or ROLLBACK_AKBAR_BOOKING (rollback)'
+        required: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Admin paths contain ( ) [ ]: no shell globbing, literal git pathspecs.
+    shell: bash --noprofile --norc -eo pipefail -f {0}
+
+concurrency:
+  group: biladi-production-api
+  cancel-in-progress: false
+
+env:
+  GIT_LITERAL_PATHSPECS: '1'
+  # PR #45 files that are deployed.
+  API_FILES: >-
+    apps/api/src/lib/akbar-booking.ts
+    apps/api/src/lib/akbar-booking-runner.ts
+    apps/api/src/lib/akbar-certification.ts
+    apps/api/src/lib/offline-ticket.ts
+    apps/api/src/lib/flight-sources.ts
+    apps/api/src/queue-consumer.ts
+    apps/api/src/routes/admin/bookings.ts
+    apps/api/src/routes/admin/flight-sources.ts
+    apps/api/src/routes/book.ts
+    apps/api/src/types.ts
+    apps/api/src/routes/search.ts
+    apps/api/src/lib/api-exchanges.ts
+    apps/api/src/lib/eticket-pdf.ts
+    apps/api/src/lib/akbar-trace.ts
+    apps/api/src/lib/akbar-failed-booking.ts
+    apps/api/src/lib/akbar-auto-check.ts
+    apps/api/src/lib/markup.ts
+    apps/api/src/lib/fare-alert-sweep.ts
+    apps/api/src/routes/group-fares.ts
+    apps/api/src/routes/partner.ts
+    apps/api/src/routes/agent-portal.ts
+    apps/api/src/routes/admin/markup.ts
+    apps/api/src/index.ts
+    apps/api/src/routes/admin/supplier-logs.ts
+    apps/api/test/akbar-booking.test.ts
+    apps/api/test/eticket-pdf.test.ts
+    apps/api/test/flight-sources.test.ts
+    apps/api/test/akbar-roundtrip.test.ts
+    apps/api/test/akbar-trace.test.ts
+    apps/api/test/akbar-failed-booking.test.ts
+    apps/api/test/akbar-auto-check.test.ts
+    apps/api/test/markup-per-pax.test.ts
+    apps/api/test/fixtures/akbar-roundtrip-samples.json
+    apps/api/src/lib/akbar-cancellation.ts
+    apps/api/src/routes/admin/akbar-cancellation.ts
+    apps/api/src/routes/admin/index.ts
+    apps/api/src/routes/admin/post-booking.ts
+    apps/api/src/lib/trips.ts
+    apps/api/src/lib/booking-recovery.ts
+    apps/api/test/akbar-cancellation.test.ts
+    apps/api/src/routes/recent-searches.ts
+    apps/api/test/recent-searches.test.ts
+    apps/api/test/search-route-timing.test.ts
+    apps/api/src/lib/akbar-search-baggage.ts
+    apps/api/src/routes/fare-baggage.ts
+    apps/api/src/routes/admin/akbar-search-baggage.ts
+    apps/api/test/akbar-search-baggage.test.ts
+    apps/api/test/fixtures/akbar-ssr-samples.json
+    packages/suppliers/src/akbar/ssr-baggage.ts
+    apps/api/src/lib/eticket.ts
+    apps/api/test/akbar-baggage.test.ts
+    apps/api/test/fixtures/akbar-baggage-samples.json
+    packages/suppliers/src/baggage.ts
+    packages/suppliers/src/base.ts
+    packages/suppliers/src/akbar/cancellation.ts
+    packages/suppliers/src/akbar/client.ts
+    packages/suppliers/src/akbar/adapter.ts
+    packages/suppliers/src/akbar/websettings.ts
+    packages/suppliers/src/akbar/roundtrip.ts
+    packages/suppliers/src/router.ts
+    packages/suppliers/src/index.ts
+  ADMIN_FILES: >-
+    apps/admin/app/(dashboard)/bookings/[id]/AkbarApiBooking.tsx
+    apps/admin/app/(dashboard)/bookings/[id]/page.tsx
+    apps/admin/app/(dashboard)/integrations/AkbarIntegration.tsx
+    apps/admin/app/(dashboard)/supplier-logs/page.tsx
+    apps/admin/app/(dashboard)/supplier-logs/AkbarTrace.tsx
+    apps/admin/app/(dashboard)/markup/page.tsx
+    apps/admin/app/(dashboard)/bookings/[id]/AkbarCancellation.tsx
+    apps/admin/app/(dashboard)/cancellations/page.tsx
+    apps/admin/app/(dashboard)/integrations/AkbarCancellationSettings.tsx
+    apps/admin/app/(dashboard)/integrations/AkbarSearchBaggageSettings.tsx
+  # Live since the Group fares release (PR #65, release-group-fares.yml): kept at that commit in every
+  # Admin build here, so an Akbar release never takes group fares out of Admin.
+  GROUP_FARES_ADMIN_SHA: e675b92c912a5601236478a2984878a3df53b3a1
+  # The Search analytics Admin page (release-search-analytics.yml, PR #92), kept when keep_search_analytics_admin.
+  SEARCH_ANALYTICS_ADMIN_SHA: 599a9935f9037464de0ee638010668c20a62e24b
+  SEARCH_ANALYTICS_ADMIN_FILES: >-
+    apps/admin/app/(dashboard)/layout.tsx
+    apps/admin/app/(dashboard)/analytics/page.tsx
+  GROUP_FARES_ADMIN_FILES: >-
+    apps/admin/app/(dashboard)/manual-fares/page.tsx
+  # PR #45 files that are never deployed (docs, CI, the local UAT runner).
+  NOT_DEPLOYED: >-
+    apps/akbar-gateway/src/gateway.mjs
+    apps/akbar-gateway/test/gateway.test.mjs
+    .gitignore
+    docs/akbar-api-booking.md
+    docs/akbar-cancellation.md
+    scripts/akbar-uat-check.ts
+    .github/workflows/log-export-checks.yml
+    .github/workflows/release-akbar-booking.yml
+    .github/workflows/release-group-fares.yml
+
+jobs:
+  verify:
+    name: Verify PR scope and inputs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Authorization
+        env:
+          MODE: ${{ inputs.mode }}
+          AUTH: ${{ inputs.authorization }}
+          REF: ${{ github.ref }}
+        run: |
+          [ "$REF" = "refs/heads/main" ] || { echo "Run this workflow from main"; exit 1; }
+          if [ "$MODE" = deploy ]; then [ "$AUTH" = DEPLOY_AKBAR_BOOKING_NO_MIGRATIONS ] || { echo "Wrong authorization"; exit 1; }; fi
+          if [ "$MODE" = rollback ]; then [ "$AUTH" = ROLLBACK_AKBAR_BOOKING ] || { echo "Wrong authorization"; exit 1; }; fi
+      - uses: actions/checkout@v4
+        if: inputs.mode == 'deploy'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: PR diff only touches allowlisted files
+        if: inputs.mode == 'deploy'
+        env:
+          BASE: ${{ inputs.pr_base_sha }}
+          HEAD: ${{ inputs.pr_head_sha }}
+        run: |
+          git merge-base --is-ancestor "$HEAD" origin/main || { echo "pr_head_sha is not on main"; exit 1; }
+          git merge-base --is-ancestor "$BASE" "$HEAD" || { echo "pr_base_sha is not an ancestor of pr_head_sha"; exit 1; }
+          git diff --name-only "$BASE" "$HEAD" | tee "$RUNNER_TEMP/changed.txt"
+          allowed=" $API_FILES $ADMIN_FILES $NOT_DEPLOYED "
+          bad=0
+          while IFS= read -r f; do
+            case "$allowed" in *" $f "*) ;; *) echo "::error::Not part of this release: $f"; bad=1;; esac
+          done < "$RUNNER_TEMP/changed.txt"
+          [ "$bad" = 0 ] || exit 1
+          # Belt and braces: nothing payment-, migration-, website- or portal-related.
+          if grep -E '^(packages/db/|apps/web/|apps/portal/)|phonepe|nomod|payment-gateway|customer-wallet|checkout' "$RUNNER_TEMP/changed.txt"; then
+            echo "::error::Release touches payment / migration / website / portal files"; exit 1
+          fi
+
+  deploy-api:
+    name: biladi-api - live tree + Akbar API files
+    needs: verify
+    if: inputs.mode == 'deploy' && inputs.components != 'admin'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build release tree
+        env:
+          LIVE: ${{ inputs.api_base_sha }}
+          BASE: ${{ inputs.pr_base_sha }}
+          HEAD: ${{ inputs.pr_head_sha }}
+        run: |
+          git diff --binary "$BASE" "$HEAD" -- $API_FILES > "$RUNNER_TEMP/api.patch"
+          git checkout --detach "$LIVE"
+          git apply --index "$RUNNER_TEMP/api.patch"
+          # These supplier contracts already exist on main but are not part of PR #96's diff.
+          # The live API baseline predates them, so explicitly include the exact versions from
+          # pr_head_sha; otherwise the SSR baggage module cannot resolve its type/parser exports.
+          git checkout "$HEAD" -- packages/suppliers/src/baggage.ts packages/suppliers/src/base.ts packages/suppliers/src/index.ts
+          git diff --cached --name-only | tee "$RUNNER_TEMP/applied.txt"
+          for f in $(cat "$RUNNER_TEMP/applied.txt"); do
+            case " $API_FILES " in *" $f "*) ;; *) echo "::error::Unexpected file: $f"; exit 1;; esac
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @biladibooking/api typecheck
+      - name: Akbar booking + existing payment / wallet / booking regression tests (mocked, no live calls)
+        run: >-
+          node --import ./packages/db/node_modules/tsx/dist/loader.mjs --test
+          apps/api/test/akbar-booking.test.ts apps/api/test/flight-sources.test.ts apps/api/test/akbar-journey-booking.test.ts
+          apps/api/test/certification-pack.test.ts apps/api/test/log-stop-labels.test.ts apps/api/test/baggage-request.test.ts
+          apps/api/test/phonepe.test.ts apps/api/test/wallet-recharge.test.ts apps/api/test/tripjack-reviewed-total.test.ts
+          apps/api/test/eticket-pdf.test.ts apps/api/test/email.test.ts apps/api/test/akbar-roundtrip.test.ts apps/api/test/akbar-trace.test.ts apps/api/test/akbar-failed-booking.test.ts apps/api/test/akbar-auto-check.test.ts
+          apps/api/test/markup-per-pax.test.ts apps/api/test/group-fares.test.ts apps/api/test/akbar-baggage.test.ts apps/api/test/akbar-search-baggage.test.ts
+      - name: Live biladi-api must still be the expected baseline (rollback target below)
+        working-directory: apps/api
+        env:
+          LIVE: ${{ inputs.api_base_sha }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm exec wrangler deployments list > "$RUNNER_TEMP/deployments.txt"
+          tail -25 "$RUNNER_TEMP/deployments.txt"
+          # The live code must be the expected release. Deployments made after it only by adding,
+          # updating or deleting a Worker secret in the dashboard (same code, e.g.
+          # AKBAR_API_BOOKING_PRODUCTION) are accepted; any other later deployment refuses.
+          python3 - "$RUNNER_TEMP/deployments.txt" "$LIVE" <<'PY'
+          import re, sys
+          text, live = open(sys.argv[1]).read(), sys.argv[2]
+          blocks = []
+          for line in text.splitlines():
+              if line.startswith("Created:"):
+                  blocks.append({"top": None, "versions": []})
+              elif blocks and line.startswith("Message:"):
+                  blocks[-1]["top"] = line[len("Message:"):].strip()
+              elif blocks and line.strip().startswith("Message:"):
+                  blocks[-1]["versions"].append(line.strip()[len("Message:"):].strip())
+          # The live code must have been built FROM api_base_sha ("… <api_base_sha> on <older base>"), not
+          # merely mention it as the older base — else a release from a stale default would silently undo
+          # whatever was deployed on top of it.
+          built_from = re.compile(r"(?:^|\s)" + re.escape(live) + r" on [0-9a-f]{7,40}$")
+          ours = [i for i, b in enumerate(blocks) if b["top"] and built_from.search(b["top"])]
+          if not ours:
+              sys.exit(f"::error::The live biladi-api was not built from api_base_sha {live} (latest: {blocks[-1]['top'] if blocks else '?'}). Use the commit in the latest deploy message (\"… <commit> on …\").")
+          later = blocks[ours[-1] + 1:]
+          secret = re.compile(r"^(Add|Added|Update|Updated|Delete|Deleted) secrets?: ")
+          for b in later:
+              if not b["versions"] or not all(secret.match(v) for v in b["versions"]):
+                  sys.exit(f"::error::Live biladi-api is not the expected baseline {live} — deployed since: {b['top']} / {b['versions']}. Re-check api_base_sha.")
+          print(f"Baseline {live} is live" + (f"; later secret-only changes: {[v for b in later for v in b['versions']]}" if later else ""))
+          PY
+          echo "ROLLBACK TARGET (biladi-api): $(grep -o '(100%) [0-9a-f-]*' "$RUNNER_TEMP/deployments.txt" | tail -1 | cut -d' ' -f2)"
+      - name: Deploy biladi-api (no database migrations)
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MSG: Akbar API booking ${{ inputs.pr_head_sha }} on ${{ inputs.api_base_sha }}
+        run: pnpm exec wrangler deploy --message "$MSG"
+
+  deploy-admin:
+    name: biladi-admin - live tree + Akbar Admin files
+    needs: [verify, deploy-api]
+    # Admin calls the new API routes, so it goes out after the API (or alone when asked).
+    if: always() && inputs.mode == 'deploy' && inputs.components != 'api' && needs.verify.result == 'success' && (needs.deploy-api.result == 'success' || needs.deploy-api.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Build release tree
+        env:
+          LIVE: ${{ inputs.admin_base_sha }}
+          BASE: ${{ inputs.pr_base_sha }}
+          HEAD: ${{ inputs.pr_head_sha }}
+          FILES_BASE: ${{ inputs.admin_files_base_sha }}
+          KEEP_ANALYTICS: ${{ inputs.keep_search_analytics_admin }}
+        run: |
+          if [ -n "$FILES_BASE" ]; then
+            # Live Admin = admin_base_sha + the allowlisted Admin files as they were at FILES_BASE
+            # (deploy message "Akbar-API-booking-admin-<FILES_BASE>-on-<admin_base_sha>", checked below
+            # before deploying). New tree = admin_base_sha + those same files as they are at HEAD.
+            git merge-base --is-ancestor "$FILES_BASE" "$HEAD" || { echo "::error::admin_files_base_sha $FILES_BASE is not an ancestor of $HEAD"; exit 1; }
+            echo "Admin changes going live (live files at $FILES_BASE -> $HEAD):"
+            git diff --stat "$FILES_BASE" "$HEAD" -- $ADMIN_FILES
+            git checkout --detach "$LIVE"
+            git checkout "$HEAD" -- $ADMIN_FILES
+          else
+            git diff --binary "$BASE" "$HEAD" -- $ADMIN_FILES > "$RUNNER_TEMP/admin.patch"
+            git checkout --detach "$LIVE"
+            git apply --index "$RUNNER_TEMP/admin.patch"
+          fi
+          git diff --cached --name-only | tee "$RUNNER_TEMP/applied.txt"
+          while IFS= read -r f; do
+            case " $ADMIN_FILES " in *" $f "*) ;; *) echo "::error::Unexpected file: $f"; exit 1;; esac
+          done < "$RUNNER_TEMP/applied.txt"
+          # Group fares Admin page as it is live (not taken from this PR).
+          git checkout "$GROUP_FARES_ADMIN_SHA" -- $GROUP_FARES_ADMIN_FILES
+          echo "Group fares Admin files kept at $GROUP_FARES_ADMIN_SHA: $GROUP_FARES_ADMIN_FILES"
+          # Search analytics Admin page as it is live, once that release has deployed Admin.
+          if [ "$KEEP_ANALYTICS" = "true" ]; then
+            git checkout "$SEARCH_ANALYTICS_ADMIN_SHA" -- $SEARCH_ANALYTICS_ADMIN_FILES
+            echo "Search analytics Admin files kept at $SEARCH_ANALYTICS_ADMIN_SHA: $SEARCH_ANALYTICS_ADMIN_FILES"
+          fi
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @biladibooking/admin typecheck
+      - name: Build Admin
+        working-directory: apps/admin
+        run: pnpm exec opennextjs-cloudflare build --dangerouslyUseUnsupportedNextVersion
+        env:
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || 'https://api.biladibookings.com' }}
+      - name: Current biladi-admin deployments (rollback target)
+        working-directory: apps/admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          FILES_BASE: ${{ inputs.admin_files_base_sha }}
+          LIVE: ${{ inputs.admin_base_sha }}
+          KEEP_ANALYTICS: ${{ inputs.keep_search_analytics_admin }}
+        run: |
+          pnpm exec wrangler deployments list > "$RUNNER_TEMP/deployments.txt"
+          tail -25 "$RUNNER_TEMP/deployments.txt"
+          # With admin_files_base_sha, the live Admin must be exactly that release: "…-<files base>-on-<admin_base_sha>".
+          if [ -n "$FILES_BASE" ]; then
+            latest=$(grep '^Message:' "$RUNNER_TEMP/deployments.txt" | tail -1)
+            echo "Latest deployment: $latest"
+            # Exactly the expected release: the Akbar Admin files at FILES_BASE (and, if Group fares Admin was
+            # released last, its files at GROUP_FARES_ADMIN_SHA, which this build restores). Anything else refuses.
+            case "$latest" in
+              *" Akbar-API-booking-admin-$FILES_BASE-on-$LIVE") ;;
+              *" Group-fares-admin-$GROUP_FARES_ADMIN_SHA-on-$FILES_BASE-on-$LIVE") ;;
+              *" Search-analytics-admin-$SEARCH_ANALYTICS_ADMIN_SHA-on-$FILES_BASE-on-$LIVE")
+                # The Analytics page is live: this build must keep it.
+                [ "$KEEP_ANALYTICS" = "true" ] || { echo "::error::The live Admin has the Search analytics page — run again with keep_search_analytics_admin=true so it is not removed"; exit 1; } ;;
+              *) echo "::error::Live biladi-admin is not Akbar-API-booking-admin-$FILES_BASE-on-$LIVE (or Group-fares-admin-$GROUP_FARES_ADMIN_SHA-on-… / Search-analytics-admin-$SEARCH_ANALYTICS_ADMIN_SHA-on-…) — someone deployed since. Re-check the inputs."; exit 1;;
+            esac
+            if [ "$KEEP_ANALYTICS" = "true" ]; then
+              case "$latest" in *" Search-analytics-admin-"*) ;; *) echo "::error::keep_search_analytics_admin=true, but the Analytics page is not live yet — leave it false"; exit 1;; esac
+            fi
+          fi
+          echo "ROLLBACK TARGET (biladi-admin): $(grep -o '(100%) [0-9a-f-]*' "$RUNNER_TEMP/deployments.txt" | tail -1 | cut -d' ' -f2)"
+      - name: Deploy biladi-admin
+        working-directory: apps/admin
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # No spaces: for this OpenNext app `wrangler deploy` re-runs itself as
+          # `opennextjs-cloudflare deploy`, which spawns wrangler through a shell with the
+          # arguments unquoted, so a message with spaces arrives as separate arguments.
+          MSG: Akbar-API-booking-admin-${{ inputs.pr_head_sha }}-on-${{ inputs.admin_base_sha }}
+        run: |
+          [[ "$MSG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::Deploy message must be a single shell-safe word: $MSG"; exit 1; }
+          pnpm exec wrangler deploy --message "$MSG"
+
+  rollback:
+    name: Roll back to the given versions
+    needs: verify
+    if: inputs.mode == 'rollback'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Roll back biladi-api
+        if: inputs.components != 'admin'
+        working-directory: apps/api
+        env:
+          VERSION: ${{ inputs.api_rollback_version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9a-f-]{36}$ ]] || { echo "api_rollback_version must be a version ID"; exit 1; }
+          pnpm exec wrangler rollback "$VERSION" --message "Rollback of Akbar API booking release" --yes
+      - name: Roll back biladi-admin
+        if: inputs.components != 'api'
+        working-directory: apps/admin
+        env:
+          VERSION: ${{ inputs.admin_rollback_version }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9a-f-]{36}$ ]] || { echo "admin_rollback_version must be a version ID"; exit 1; }
+          pnpm exec wrangler rollback "$VERSION" --message "Rollback of Akbar API booking admin release" --yes
