@@ -64,7 +64,7 @@ max_batch_timeout = 2
 [[d1_databases]]
 binding         = "DB"
 database_name   = "biladi-db"
-database_id     = "REPLACE_WITH_D1_DATABASE_ID"
+database_id     = "42265301-8052-468a-9f7e-955a9651a831"
 migrations_dir  = "../../packages/db/drizzle/d1"
 
 # ── Durable Objects (per-tenant rate limiter) ─────────────────────
