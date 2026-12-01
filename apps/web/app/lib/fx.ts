@@ -2,9 +2,9 @@
 // automatic exchange-rate tool (/api/search/fx: INR per 1 unit).
 
 export const CURRENCY_LIST = [
+  { code: "SAR", symbol: "SAR", name: "Saudi riyal",    decimals: 2, locale: "en-SA" },
   { code: "INR", symbol: "₹",   name: "Indian rupee",   decimals: 2, locale: "en-IN" },
   { code: "AED", symbol: "AED", name: "UAE dirham",     decimals: 2, locale: "en-AE" },
-  { code: "SAR", symbol: "SAR", name: "Saudi riyal",    decimals: 2, locale: "en-SA" },
   { code: "QAR", symbol: "QAR", name: "Qatari riyal",   decimals: 2, locale: "en-QA" },
   { code: "OMR", symbol: "OMR", name: "Omani rial",     decimals: 3, locale: "en-OM" },
   { code: "KWD", symbol: "KWD", name: "Kuwaiti dinar",  decimals: 3, locale: "en-KW" },
@@ -24,7 +24,10 @@ export const isDisplayCurrency = (v: unknown): v is DisplayCurrency => CURRENCY_
 // Set to true once Nomod (Admin → Settings → Payments) is configured for AED.
 export const AED_PAYMENTS_ENABLED = false;
 const isGcc = (code: string) => (GCC as readonly string[]).includes(code);
-export const SHOWN_CURRENCIES = CURRENCY_LIST.filter((c) => AED_PAYMENTS_ENABLED || !isGcc(c.code));
+// SAR is always shown (BILADI BOOKING's home currency): until a Saudi gateway is connected it is
+// shown like USD — prices in SAR, the card charged in INR with a "Charged ₹…" note at checkout.
+export const DEFAULT_CURRENCY = "SAR" as const;
+export const SHOWN_CURRENCIES = CURRENCY_LIST.filter((c) => AED_PAYMENTS_ENABLED || !isGcc(c.code) || c.code === DEFAULT_CURRENCY);
 // A currency customers may choose (a saved AED choice from before is ignored: back to INR).
 export const isShownCurrency = (v: unknown): v is DisplayCurrency => SHOWN_CURRENCIES.some((c) => c.code === v);
 export const currencyMeta = (code: string) => CURRENCY_LIST.find((c) => c.code === code);

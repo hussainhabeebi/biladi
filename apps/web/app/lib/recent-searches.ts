@@ -79,7 +79,7 @@ export function searchFromParams(q: URLSearchParams, now = new Date()): RecentSe
 }
 
 // The results page for a search, in the same form the search form builds it.
-export function searchUrl(s: RecentSearch, currency = readPrefCurrency() ?? "INR"): string {
+export function searchUrl(s: RecentSearch, currency = readPrefCurrency() ?? "SAR"): string {
   const params = new URLSearchParams({
     origin: s.origin, destination: s.destination, departureDate: s.departureDate,
     adults: String(s.adults), children: String(s.children), infants: String(s.infants),

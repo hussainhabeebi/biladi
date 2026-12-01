@@ -69,7 +69,7 @@ const CABIN_MAP: Record<string, string> = {
 // Only currencies customers can pay in (lib/fx.ts). With AED payments: INR and AED as quick picks,
 // the other GCC currencies and USD under "More"; without: INR and USD, no "More".
 const CURRENCIES = SHOWN_CURRENCIES;
-const QUICK_CURRENCIES = SHOWN_CURRENCIES.filter((c) => c.code === "INR" || c.code === (AED_PAYMENTS_ENABLED ? "AED" : "USD"));
+const QUICK_CURRENCIES = SHOWN_CURRENCIES.filter((c) => c.code === "SAR" || c.code === "INR" || c.code === (AED_PAYMENTS_ENABLED ? "AED" : "USD"));
 const MORE_CURRENCIES = SHOWN_CURRENCIES.filter((c) => !QUICK_CURRENCIES.includes(c));
 type CurrencyCode = DisplayCurrency;
 
@@ -246,7 +246,7 @@ export default function SearchWidget() {
   const [paxOpen,    setPaxOpen]    = useState(false);
   const paxRef = useRef<HTMLDivElement>(null);
   const [cabinClass,    setCabinClass]    = useState<(typeof CABIN_CLASSES)[number]>("Economy");
-  const [currency,      setCurrencyState] = useState<CurrencyCode>("INR");
+  const [currency,      setCurrencyState] = useState<CurrencyCode>("SAR");
   const [searching,     setSearching]     = useState(false);
   const [searchStage,   setSearchStage]   = useState(0);
   const [directOnly,    setDirectOnly]    = useState(false);
