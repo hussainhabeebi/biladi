@@ -1,4 +1,4 @@
-// BILADI LINKS LLC brand palette
+// BILADI LINKS Company brand palette
 // Applied as CSS custom properties — override per-tenant via server-side injection
 export const BRAND = {
   navy:   "#101D35",
