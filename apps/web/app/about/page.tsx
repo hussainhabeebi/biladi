@@ -4,7 +4,7 @@ import { BUSINESS } from "../lib/business";
 
 export const metadata: Metadata = {
   title: "About us | BILADI BOOKING",
-  description: "BILADI BOOKING is the online booking site of BILADI LINKS LLC, Malappuram — flights, hotels and travel insurance for India and the Gulf.",
+  description: "BILADI BOOKING is the online booking platform of BILADI LINKS Company, Riyadh, Saudi Arabia — flights, hotels, Umrah stays, transfers, holidays and travel services.",
 };
 
 export default function AboutPage() {
@@ -16,11 +16,11 @@ export default function AboutPage() {
       intro={<p><b>{BUSINESS.brand}</b> is the online booking site of <b>{BUSINESS.legalName}</b>, based in Riyadh, Saudi Arabia. {BUSINESS.legalStatement} Our corporate website is <a href={BUSINESS.corporateSite}>biladilinks.com</a>.</p>}
       sections={[
         { id: "what", title: "What we do", body: <>
-          <p>We help you book flights, hotels and travel insurance at fair prices, with real people to help before and after you travel.</p>
+          <p>We help you book flights, hotels, Umrah stays and travel services at fair prices, with real people to help before and after you travel.</p>
           <ul>
             <li><b>Flights</b> on domestic and international airlines, compared side by side with baggage and fare rules shown up front.</li>
             <li><b>Hotels</b> worldwide, including Makkah and Madinah hotels for Umrah.</li>
-            <li><b>Travel insurance</b> from licensed insurers.</li>
+            <li><b>Airport and intercity transfers</b>, <b>car rental</b> (self-drive or with a chauffeur), <b>holiday packages</b>, <b>visa assistance</b> and <b>travel insurance</b> — tell us what you need on our <a href="/services">services page</a> and our team prepares a quote.</li>
             <li><b>Group, family and special fares</b> arranged by our team.</li>
             <li><b>Travel agencies</b> can book on our platform through the <a href="https://portal.biladibookings.com/register">agent portal</a>.</li>
           </ul>

@@ -16,7 +16,7 @@ export default function ReferralCard() {
   useEffect(() => { apiCall<Referral>("/api/profile/wallet/referral").then(setR).catch(() => {}); }, []);
   if (!r) return null;
 
-  const text = `BILADI BOOKING-ൽ വിമാന ടിക്കറ്റ് ബുക്ക് ചെയ്യൂ ✈️ എന്റെ ലിങ്ക് വഴി ചേർന്നാൽ നിങ്ങളുടെ ആദ്യ ബുക്കിംഗിൽ ₹${r.reward} ലഭിക്കും.\nBook flights on BILADI BOOKING — join with my link and get ₹${r.reward} on your first booking: ${r.link}`;
+  const text = `Book flights on BILADI BOOKING — join with my link and get ₹${r.reward} on your first booking: ${r.link}`;
   const copy = async () => { try { await navigator.clipboard.writeText(r.link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
 
   return (
