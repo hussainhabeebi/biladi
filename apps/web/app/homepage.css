@@ -176,7 +176,7 @@ body:has(.home-phase1) .footer-agent-cta { background:linear-gradient(110deg,#10
 .client-hero-link { display:inline-flex; gap:28px; align-items:center; min-height:48px; margin-top:26px; padding:12px 22px; border-radius:999px; background:#fff; color:#101D35; font-weight:700; text-decoration:none; }
 .client-hero-link:hover { background:#F5EFE0; }
 .client-hero-link:focus-visible { outline:3px solid #D5AD57; outline-offset:5px; }
-.home-phase1.home-phase1 .search-overlap { position:relative; max-width:1200px; margin:-48px auto 0; padding-top:22px; border:1px solid #e5e7eb; border-radius:24px; background:#fff; box-shadow:0 16px 40px rgba(13,75,150,.08); scroll-margin-top:110px; }
+.home-phase1.home-phase1 .search-overlap { position:relative; max-width:1200px; margin:-48px auto 0; padding-top:22px; border:1px solid #e5e7eb; border-radius:24px; background:#fff; box-shadow:0 16px 40px rgba(16,29,53,.08); scroll-margin-top:110px; }
 .home-phase1.home-phase1 .search-overlap > .section-kicker { color:#101D35; }
 .home-phase1.home-phase1 .biladi-offer { background:#f5f6f8; color:#142b45; border:1px solid #e5e7eb; }
 .home-phase1.home-phase1 .biladi-offer h3 { color:#101D35; }

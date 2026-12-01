@@ -144,7 +144,7 @@ export default function TripDetail({ mode, id }: { mode: Mode; id?: string }) {
           <p style={muted}>{ticketed ? "Live flight details are temporarily unavailable. Your e-ticket has the full itinerary." : "Flight details appear here once the booking is confirmed."}</p>
         ) : segs.map((s, i) => (
           <div key={i} style={{ padding: "12px 0", borderTop: i ? "1px dashed #e2e8f0" : "none" }}>
-            <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6 }}><strong style={{ color: "#0f172a" }}>{s.airlineName || s.airline}</strong> · {s.flightNumber}{s.durationMin ? ` · ${Math.floor(s.durationMin / 60)}h ${s.durationMin % 60}m` : ""}</div>
+            <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6 }}><strong style={{ color: "#101D35" }}>{s.airlineName || s.airline}</strong> · {s.flightNumber}{s.durationMin ? ` · ${Math.floor(s.durationMin / 60)}h ${s.durationMin % 60}m` : ""}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", gap: 10, alignItems: "center" }}>
               <div>
                 <div style={{ fontSize: 22, fontWeight: 800 }}>{fmtTime(s.departure)}</div>
@@ -319,7 +319,7 @@ const muted: React.CSSProperties = { margin: "0 0 12px", color: "#64748b", fontS
 const row: React.CSSProperties = { display: "flex", justifyContent: "space-between", gap: 12, padding: "8px 0", borderTop: "1px solid #f1f5f9", fontSize: 14 };
 const input: React.CSSProperties = { padding: "11px 12px", border: "1.5px solid #e2e8f0", borderRadius: 10, fontSize: 15, fontFamily: "inherit", width: "100%", boxSizing: "border-box" };
 const primaryBtn: React.CSSProperties = { display: "inline-block", background: "#101D35", color: "#fff", borderRadius: 10, padding: "10px 14px", fontWeight: 800, fontSize: 14, textDecoration: "none", border: 0, cursor: "pointer", fontFamily: "inherit" };
-const secondaryBtn: React.CSSProperties = { ...primaryBtn, background: "#fff", color: "#0f172a", border: "1.5px solid #e2e8f0" };
+const secondaryBtn: React.CSSProperties = { ...primaryBtn, background: "#fff", color: "#101D35", border: "1.5px solid #e2e8f0" };
 const primaryBtnBtn = primaryBtn;
 const secondaryBtnBtn = secondaryBtn;
 const errBox: React.CSSProperties = { background: "#FEE2E2", color: "#991B1B", padding: "10px 14px", borderRadius: 10, fontSize: 14, marginTop: 12 };

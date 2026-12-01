@@ -40,6 +40,7 @@ import { customerWalletRoutes } from "./routes/customer-wallet.js";
 import { customerTripRoutes, guestTripRoutes } from "./routes/trips.js";
 import { customerAccountRoutes, customerSupportRoutes, createGuestSupportRequest } from "./routes/customer-account.js";
 import { enquiryRoutes } from "./routes/enquiries.js";
+import { customerPaymentRoutes } from "./routes/customer-payments.js";
 import { syncAllManualFareSheets } from "./lib/flight-sources.js";
 import { releaseGroupSeats } from "./lib/group-fares.js";
 import { runAkbarAutoChecks } from "./lib/akbar-auto-check.js";
@@ -133,6 +134,7 @@ app.route("/api/profile/trips",   customerTripRoutes);
 app.route("/api/profile/account", customerAccountRoutes);
 app.route("/api/profile/support", customerSupportRoutes);
 app.route("/api/profile/recent-searches", recentSearchRoutes);
+app.route("/api/profile/payments", customerPaymentRoutes);   // payment history (website /payments)
 app.route("/api/profile",  profileRoutes);
 
 app.notFound((c) => c.json({ error: "Not found" }, 404));

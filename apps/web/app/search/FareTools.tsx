@@ -55,7 +55,7 @@ export function FareTools({ origin, destination, departureDate, currency, displa
 
   return (
     <div className="fare-tools">
-      <style>{css}</style>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
       {known.length > 0 && (
         <div className="ft-cal" aria-label="Prices on nearby dates">
           <div className="ft-cal-head"><b>📅 Price calendar</b><small>Lowest fare per adult seen recently · prices change</small></div>
@@ -179,12 +179,12 @@ const css = `.ft-ios{background:#f8fafc;border:1px solid #e2e8f0;border-radius:1
 .ft-cal-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:8px;font-size:14px}.ft-cal-head small{color:#64748b;font-size:11px}
 .ft-cal-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .ft-day{flex:0 0 auto;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 6px;border:1px solid #e2e8f0;border-radius:10px;text-decoration:none;color:#334155;font-size:11px}
-.ft-day strong{font-size:13px;color:#0f172a}.ft-day.low{background:#f0fdf4;border-color:#86efac}.ft-day.low strong{color:#15803d}
+.ft-day strong{font-size:13px;color:#101D35}.ft-day.low{background:#f0fdf4;border-color:#86efac}.ft-day.low strong{color:#15803d}
 .ft-day.on{border-color:#101D35;box-shadow:0 0 0 1px #101D35}
 .ft-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
-.ft-btn{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#0f172a;cursor:pointer}
+.ft-btn{background:#fff;border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#101D35;cursor:pointer}
 .ft-btn.primary{background:#101D35;border-color:#101D35;color:#fff}.ft-btn:disabled{opacity:.6;cursor:default}
-.ft-link{border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#0f172a;text-decoration:none;background:#fff}
+.ft-link{border:1px solid #cbd5e1;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;color:#101D35;text-decoration:none;background:#fff}
 .ft-alert{flex:1 1 320px;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;font-size:13px}
 .ft-alert label{display:flex;flex-direction:column;gap:4px;font-weight:700;color:#475569}
 .ft-alert input{font-size:15px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:9px;max-width:100%}

@@ -44,7 +44,7 @@ export default function WalletRoute() {
   if (!WALLET_ENABLED) {
     return (
       <main style={{ maxWidth: 560, margin: "64px auto", padding: "0 16px", textAlign: "center", color: "#334155" }}>
-        <h1 style={{ fontSize: 22, margin: "0 0 10px", color: "#0f172a" }}>This page isn&apos;t available</h1>
+        <h1 style={{ fontSize: 22, margin: "0 0 10px", color: "#101D35" }}>This page isn&apos;t available</h1>
         <p style={{ margin: "0 0 18px", lineHeight: 1.6 }}>Please contact us if you have a question about a refund or a payment.</p>
         <a href="/trips" style={{ color: "#101D35", fontWeight: 700 }}>Go to My Trips</a>
       </main>

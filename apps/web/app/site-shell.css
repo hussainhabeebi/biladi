@@ -209,3 +209,34 @@ html body .site-header.biladi-header .site-nav .site-nav-links .nav-link[aria-cu
 html body .site-header.biladi-header .site-nav .header-more summary:hover,
 html body .site-header.biladi-header .site-nav .nav-lang:hover { color:#fff; background:#ffffff1f; }
 html body .site-header.biladi-header .site-nav .home-account-link:hover { color:#101D35; background:#e2c27c; }
+
+/* FAQ questions (app/faq/page.tsx): tap a question to open its answer. */
+.faq-item { border:1px solid #e5e7eb; border-radius:12px; margin:0 0 10px; background:#fff; }
+.faq-item > summary { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:48px; padding:12px 16px; cursor:pointer; list-style:none; font-weight:650; color:#101D35; font-size:15px; }
+.faq-item > summary::-webkit-details-marker { display:none; }
+.faq-item > summary::after { content:"+"; flex:none; width:26px; height:26px; display:grid; place-items:center; border-radius:50%; background:#f7efdc; color:#101D35; font-weight:700; }
+.faq-item[open] > summary::after { content:"−"; background:#101D35; color:#D5AD57; }
+.faq-item > summary:focus-visible { outline:3px solid #D5AD57; outline-offset:2px; border-radius:12px; }
+.faq-item > p { margin:0; padding:0 16px 14px; }
+.faq-item > p a { color:#101D35; font-weight:650; }
+
+/* Payment history (app/payments/page.tsx). */
+.pay-section { margin:24px 0; padding:22px; background:#fff; border:1px solid #e5e7eb; border-radius:18px; }
+.pay-section h2 { margin:0 0 14px; font-size:19px; color:#101D35; display:flex; align-items:baseline; gap:10px; }
+.pay-section h2 small { font-size:13px; font-weight:600; color:#6b7280; }
+.pay-table-wrap { overflow-x:auto; }
+.pay-table { width:100%; border-collapse:collapse; font-size:14px; min-width:560px; }
+.pay-table th { text-align:start; font-size:12px; font-weight:700; color:#6b7280; text-transform:uppercase; letter-spacing:.04em; padding:8px 10px; border-bottom:1px solid #e5e7eb; }
+.pay-table td { padding:12px 10px; border-bottom:1px solid #f1f2f4; color:#101D35; vertical-align:top; }
+.pay-table td small { display:block; margin-top:3px; color:#6b7280; font-size:12px; }
+.pay-table td a { color:#101D35; font-weight:700; text-decoration:none; }
+.pay-table td a:hover { text-decoration:underline; text-decoration-color:#D5AD57; }
+.pay-table .num { text-align:end; white-space:nowrap; font-weight:700; }
+.pay-note { margin:12px 0 0; font-size:13px; color:#6b7280; }
+.pay-note a { color:#101D35; font-weight:650; }
+@media(max-width:600px) { .pay-section { padding:16px; border-radius:14px; } }
+
+/* Readable small gold labels: bright gold on navy, deeper gold on white (contrast ≥ 4.5:1). */
+.svc-enquiry-side .svc-kicker, .home-service-tag { color:#8a6a24; }
+/* Flight search "Select date" hint: darker grey so it can be read. */
+.search-widget .bf-date-empty { color:#64748b; }

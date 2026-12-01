@@ -77,7 +77,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
         <div style={{ marginBottom: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
             <span style={{ fontSize: 22 }}>✈️</span>
-            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: "#0f172a" }}>
+            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: "#101D35" }}>
               Complete Your Booking
             </h1>
           </div>
@@ -91,7 +91,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
           <SectionTitle>Flight Summary</SectionTitle>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 16, color: "#0f172a" }}>
+              <div style={{ fontWeight: 700, fontSize: 16, color: "#101D35" }}>
                 {booking.origin} → {booking.destination}
               </div>
               {fd.airlineName != null && (

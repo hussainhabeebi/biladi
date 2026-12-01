@@ -26,7 +26,7 @@ export default function TravelCheckPage() {
 
   return (
     <main className="page-container tc">
-      <style>{css}</style>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
       <h1>Baggage checker</h1>
       <p className="tc-lead">Quick guidance before you book. Rules change and vary by fare — always confirm with the airline before you travel.</p>
 

@@ -19,10 +19,10 @@ export default function Receipt({ mode, id }: { mode: "customer" | "guest"; id?:
   const seg = trip.itinerary?.segments?.[0];
   return (
     <main className="page-container" style={{ padding: "24px 16px", maxWidth: 720 }}>
-      <style>{`@media print { header, .no-print { display: none !important; } body { background: #fff; } }`}</style>
+      <style dangerouslySetInnerHTML={{ __html: `@media print { header, .no-print { display: none !important; } body { background: #fff; } }` }} />
       <div className="no-print" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
         <button onClick={() => window.print()} style={{ background: "#101D35", color: "#fff", border: 0, borderRadius: 10, padding: "10px 14px", fontWeight: 800, cursor: "pointer" }}>Print / save as PDF</button>
-        <a href={mode === "customer" ? `/trips/${trip.id}` : "/trips/guest"} style={{ padding: "10px 14px", fontWeight: 700, color: "#0f172a" }}>Back to booking</a>
+        <a href={mode === "customer" ? `/trips/${trip.id}` : "/trips/guest"} style={{ padding: "10px 14px", fontWeight: 700, color: "#101D35" }}>Back to booking</a>
       </div>
       <section style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 12, padding: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>

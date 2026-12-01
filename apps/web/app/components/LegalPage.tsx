@@ -4,12 +4,14 @@ import styles from "./legal.module.css";
 // Shared layout for the policy pages: title, last-updated date, a contents list
 // that jumps to each section, and links to the other policies.
 export const LEGAL_LINKS = [
+  { href: "/faq", label: "Help centre & FAQ" },
   { href: "/about", label: "About us" },
   { href: "/contact", label: "Contact us" },
   { href: "/terms", label: "Terms & Conditions" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/refund-policy", label: "Cancellation & Refund Policy" },
   { href: "/shipping-policy", label: "Shipping & Delivery Policy" },
+  { href: "/cookie-policy", label: "Cookie Policy" },
 ];
 
 export interface LegalSection { id: string; title: string; body: React.ReactNode }

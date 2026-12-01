@@ -137,6 +137,8 @@ export default function SiteNav() {
     { key: "assistance", label: t("nav.assistance"), href: "/travel-check" },
     { key: "agents", label: t("nav.agents"), href: `${portalUrl}/login` },
     { key: "register", label: t("nav.register"), href: `${portalUrl}/register` },
+    { key: "payments", label: t("nav.payments"), href: "/payments" },
+    { key: "faq", label: t("nav.faq"), href: "/faq" },
     { key: "contact", label: t("nav.contact"), href: "/contact" },
   ];
 

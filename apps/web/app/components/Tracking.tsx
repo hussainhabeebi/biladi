@@ -106,7 +106,7 @@ export default function Tracking() {
       background: "#fff", border: "1px solid #e2e8f0", borderRadius: 14, boxShadow: "0 10px 30px rgba(15,23,42,.18)",
       padding: 16, fontSize: 13, color: "#334155",
     }}>
-      <b style={{ fontSize: 14, color: "#0f172a" }}>Cookies on BILADI BOOKING</b>
+      <b style={{ fontSize: 14, color: "#101D35" }}>Cookies on BILADI BOOKING</b>
       <p style={{ margin: "6px 0 10px" }}>
         We use cookies to measure our website and, with your permission, to show you relevant BILADI BOOKING offers on
         Google, Facebook and Instagram based on the routes you search. See our <a href="/privacy" style={{ color: "#101D35" }}>privacy policy</a>.
@@ -131,6 +131,6 @@ export default function Tracking() {
 }
 
 const btn = (primary: boolean): React.CSSProperties => ({
-  background: primary ? "#101D35" : "#fff", color: primary ? "#fff" : "#0f172a",
+  background: primary ? "#101D35" : "#fff", color: primary ? "#fff" : "#101D35",
   border: `1px solid ${primary ? "#101D35" : "#cbd5e1"}`, borderRadius: 999, padding: "8px 16px", fontWeight: 700, fontSize: 13, cursor: "pointer",
 });
