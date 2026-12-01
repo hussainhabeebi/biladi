@@ -124,7 +124,7 @@ export default function SupplierLogsPage() {
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)}
           style={inp} placeholder="To" />
         <button onClick={() => load(0)} disabled={loading}
-          style={{ padding: "6px 18px", background: "#2563eb", color: "#fff", border: "none",
+          style={{ padding: "6px 18px", background: "#101D35", color: "#fff", border: "none",
             borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>
           {loading ? "Loading…" : "Search"}
         </button>
@@ -155,7 +155,7 @@ export default function SupplierLogsPage() {
               <>
                 <tr key={log.id} onClick={() => setExpanded(expanded === log.id ? null : log.id)}
                   style={{ borderBottom: "1px solid #e5e7eb", cursor: "pointer",
-                    background: expanded === log.id ? "#f0f9ff" : "transparent" }}>
+                    background: expanded === log.id ? "#f5f6f8" : "transparent" }}>
                   <td style={td}>{fmt(log.createdAt)}</td>
                   <td style={td}>
                     <span style={{ fontWeight: 700, color: LEVEL_COLOR[log.level] ?? "#374151" }}>
@@ -194,7 +194,7 @@ export default function SupplierLogsPage() {
                 {expanded === log.id && (
                   <tr key={log.id + "-detail"}>
                     <td colSpan={8} style={{ padding: "12px 16px", background: "#f8fafc",
-                      borderBottom: "2px solid #bfdbfe" }}>
+                      borderBottom: "2px solid #d9dde3" }}>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
                         <div>
                           <div style={label}>Request ID</div>

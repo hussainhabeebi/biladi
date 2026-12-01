@@ -58,7 +58,7 @@ export default function AdminLoginPage() {
       }}>
         <div style={{ textAlign: "center", marginBottom: 32 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.png" alt="BILADI LINKS LLC" height={36} style={{ display: "inline-block" }} />
+          <img src="/logo.png" alt="BILADI LINKS Company" height={36} style={{ display: "inline-block" }} />
           <div style={{ fontSize: 13, color: "#64748b", marginTop: 8 }}>Admin panel</div>
         </div>
 

@@ -74,6 +74,6 @@ export function Rebook({ tripId, origin, destination }: { tripId: string; origin
   );
 }
 
-const btn: React.CSSProperties = { border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", borderRadius: 10, padding: "10px 14px", fontWeight: 700, fontSize: 14, cursor: "pointer" };
+const btn: React.CSSProperties = { border: "1px solid #cbd5e1", background: "#fff", color: "#101D35", borderRadius: 10, padding: "10px 14px", fontWeight: 700, fontSize: 14, cursor: "pointer" };
 const lbl: React.CSSProperties = { display: "flex", flexDirection: "column", gap: 4, fontSize: 12, fontWeight: 700, color: "#475569" };
 const inp: React.CSSProperties = { height: 42, border: "1px solid #cbd5e1", borderRadius: 10, padding: "0 10px", fontSize: 15 };

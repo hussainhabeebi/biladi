@@ -12,13 +12,13 @@ export default function PrivacyPage() {
     <LegalPage
       current="/privacy"
       title="Privacy Policy"
-      intro={<p>This policy explains how <b>{BUSINESS.legalName}</b> (&quot;{BUSINESS.brand}&quot;, &quot;we&quot;) collects, uses, shares and protects personal information when you use our website and services. We follow the Information Technology Act, 2000, its rules, and the Digital Personal Data Protection Act, 2023.</p>}
+      intro={<p>This policy explains how <b>{BUSINESS.legalName}</b> (&quot;{BUSINESS.brand}&quot;, &quot;we&quot;) collects, uses, shares and protects personal information when you use our website and services. We follow the Personal Data Protection Law (PDPL) of the Kingdom of Saudi Arabia and its implementing regulations.</p>}
       sections={[
         { id: "collect", title: "Information we collect", body: <>
           <h3>Information you give us</h3>
           <ul>
             <li><b>Contact details:</b> name, email address and mobile number.</li>
-            <li><b>Traveller details:</b> names, gender, date of birth, nationality, and passport or ID details where the airline or destination requires them. For some fares, PAN, GST, student or senior-citizen ID details.</li>
+            <li><b>Traveller details:</b> names, gender, date of birth, nationality, and passport or ID details where the airline or destination requires them. For some fares, student or senior-citizen ID details.</li>
             <li><b>Account details:</b> your login, saved travellers, wallet and booking history.</li>
             <li><b>Documents you upload:</b> for example a passport or ticket image you choose to scan to fill in details.</li>
             <li><b>Messages:</b> what you send us by email, WhatsApp, phone or support requests.</li>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             <li>Cookies that keep you signed in, remember your currency and preferences, and keep your booking session.</li>
           </ul>
           <h3>Payment information</h3>
-          <p>Card, UPI and bank details are entered on the secure pages of our payment partners and processed by them. We receive only the payment status and reference, never your full card number or CVV.</p>
+          <p>Card and bank details are entered on the secure pages of our payment partners and processed by them. We receive only the payment status and reference, never your full card number or CVV.</p>
         </> },
         { id: "use", title: "How we use your information", body: <ul>
           <li>To search, book, ticket and manage your flights, hotels and insurance.</li>
@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           </ul>
           <p>We do not sell your personal information.</p>
         </> },
-        { id: "international", title: "International transfers", body: <p>Travel involves other countries. Your details are shared with airlines, hotels and authorities in the countries you travel to, and some of our technology providers may process data outside India. We take reasonable steps to ensure it is protected.</p> },
+        { id: "international", title: "International transfers", body: <p>Travel involves other countries. Your details are shared with airlines, hotels and authorities in the countries you travel to, and some of our technology providers may process data outside the Kingdom of Saudi Arabia. We take reasonable steps to ensure it is protected.</p> },
         { id: "retention", title: "How long we keep it", body: <p>We keep booking and payment records for as long as needed to provide the service and to meet legal, tax and accounting requirements (generally up to 8 years). Uploaded document images are used only to fill in your details and are not kept longer than needed. You can ask us to delete your account at any time.</p> },
         { id: "security", title: "How we protect it", body: <p>The website uses encrypted (HTTPS) connections. Access to personal data is limited to staff and partners who need it, and accounts are protected by passwords. No system is completely secure, so please keep your login private and tell us at once if you suspect misuse.</p> },
         { id: "rights", title: "Your rights and choices", body: <ul>

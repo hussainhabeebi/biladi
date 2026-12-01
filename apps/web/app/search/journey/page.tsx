@@ -321,7 +321,7 @@ function FareRow({ fare, selected, onPick, showSegments, travellers = 1, show = 
         <div style={{ display: "flex", gap: 10, alignItems: "flex-start", minWidth: 0 }}>
         <AirlineLogo className="fare-card-v2-airline-logo" code={fare.airline} name={fare.airlineName} />
         <div style={{ minWidth: 0 }}>
-          <b style={{ fontSize: 15, color: "#0f172a" }}>{fare.airlineName} · {fare.flightNumber ? `${fare.airline} ${fare.flightNumber}` : ""}</b>
+          <b style={{ fontSize: 15, color: "#101D35" }}>{fare.airlineName} · {fare.flightNumber ? `${fare.airline} ${fare.flightNumber}` : ""}</b>
           <div style={{ fontSize: 13, color: "#344054" }}>
             <b>{time(fare.departureTime)}</b> {place(fare.origin)} → <b>{time(fare.arrivalTime)}</b> {place(fare.destination)} · {hm(fare.duration)} · {fare.tripKey === "COMBO" ? (fare.stops ? `${fare.stops} stop${fare.stops > 1 ? "s" : ""}` : "Non-stop") : stopsLabel(fare)}{fare.tripKey !== "COMBO" && viaText(fare) ? ` · ${viaText(fare)}` : ""}
           </div>

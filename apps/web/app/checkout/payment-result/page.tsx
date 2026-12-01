@@ -96,10 +96,10 @@ function PaymentResult() {
   return (
     <main style={{ minHeight: "100vh", background: "#f8fafc", display: "grid", placeItems: "center", padding: 20 }}>
       <section style={{ width: "100%", maxWidth: 480, background: "#fff", border: "1px solid #e2e8f0", borderRadius: 18, padding: 28, textAlign: "center", boxShadow: "0 18px 45px rgba(15,23,42,.09)" }}>
-        <div style={{ width: 64, height: 64, display: "grid", placeItems: "center", margin: "0 auto 18px", borderRadius: "50%", background: successful ? "#dcfce7" : failed ? "#fee2e2" : "#ede9fe", fontSize: 28 }}>
+        <div style={{ width: 64, height: 64, display: "grid", placeItems: "center", margin: "0 auto 18px", borderRadius: "50%", background: successful ? "#dcfce7" : failed ? "#fee2e2" : "#f5f6f8", fontSize: 28 }}>
           {successful ? "✓" : failed ? "×" : "…"}
         </div>
-        <h1 style={{ margin: "0 0 9px", color: "#0f172a", fontSize: 24 }}>
+        <h1 style={{ margin: "0 0 9px", color: "#101D35", fontSize: 24 }}>
           {ticketed ? "Booking confirmed" : issuing ? "Booking received" : bookingFailed ? "Booking could not be completed" : successful ? "Payment confirmed" : failed ? "Payment was not completed" : "Confirming your payment"}
         </h1>
         <p style={{ margin: "0 0 22px", color: "#64748b", lineHeight: 1.55, fontSize: 14 }}>
@@ -118,7 +118,7 @@ function PaymentResult() {
         {ticketed || issuing || bookingFailed ? (
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
             <a href={tripHref} style={button}>View booking</a>
-            <a href="/" style={{ ...button, background: "#fff", color: "#0f172a", border: "1.5px solid #e2e8f0" }}>Back to home</a>
+            <a href="/" style={{ ...button, background: "#fff", color: "#101D35", border: "1.5px solid #e2e8f0" }}>Back to home</a>
           </div>
         ) : successful ? (
           <a href="/" style={button}>Back to home</a>

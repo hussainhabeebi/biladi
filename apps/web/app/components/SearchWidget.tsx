@@ -534,7 +534,7 @@ export default function SearchWidget() {
                   </div>
                 </div>
               ))}
-              <button type="button" onClick={() => setPaxOpen(false)} style={{ marginTop: 12, width: "100%", height: 40, borderRadius: 10, border: "none", background: "#0f172a", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 14 }}>Done</button>
+              <button type="button" onClick={() => setPaxOpen(false)} style={{ marginTop: 12, width: "100%", height: 40, borderRadius: 10, border: "none", background: "#101D35", color: "#fff", fontWeight: 700, cursor: "pointer", fontSize: 14 }}>Done</button>
             </div>
           )}
           </div>

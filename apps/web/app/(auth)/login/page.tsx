@@ -174,7 +174,7 @@ function ClassicLogin() {
           Messages are end-to-end encrypted
         </div>
         <a href="/signup" style={{ display: "block", textAlign: "center", fontSize: 13, fontWeight: 600, color: "#075E54", padding: "6px 0", background: "#fff" }}>
-          New here? Create an account and earn ₹50 on every booking →
+          New here? Create an account to manage all your trips in one place →
         </a>
 
         {/* Messages */}
@@ -195,8 +195,8 @@ function ClassicLogin() {
                   {msg.from === "user" && (
                     <span className="wa-ticks">
                       <svg width="16" height="11" viewBox="0 0 16 11" fill="none">
-                        <path d="M1 5.5L4.5 9L10 3" stroke="#34B7F1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M5 5.5L8.5 9L14 3" stroke="#34B7F1" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M1 5.5L4.5 9L10 3" stroke="#101D35" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        <path d="M5 5.5L8.5 9L14 3" stroke="#101D35" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </span>
                   )}

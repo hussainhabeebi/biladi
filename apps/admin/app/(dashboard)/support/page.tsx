@@ -12,6 +12,10 @@ interface Req {
 const TYPE_LABEL: Record<string, string> = {
   DATE_CHANGE: "Date change", ADD_BAGGAGE: "Extra baggage", MEAL_SEAT: "Meal / seat", NAME_CORRECTION: "Name correction",
   CANCELLATION_HELP: "Cancellation help", OTHER: "Other",
+  // Website service enquiries (POST /api/enquiries): reply to the customer by WhatsApp, phone or email.
+  ENQUIRY_FLIGHT: "Enquiry · Flights", ENQUIRY_HOTEL: "Enquiry · Hotel", ENQUIRY_UMRAH_HOTEL: "Enquiry · Umrah hotel",
+  ENQUIRY_TRANSFER: "Enquiry · Transfer", ENQUIRY_CAR_RENTAL: "Enquiry · Car rental", ENQUIRY_HOLIDAY: "Enquiry · Holiday package",
+  ENQUIRY_VISA: "Enquiry · Visa", ENQUIRY_INSURANCE: "Enquiry · Insurance",
 };
 const STATUSES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
 const STATUS_COLOR: Record<string, string> = { OPEN: "#f87171", IN_PROGRESS: "#fbbf24", RESOLVED: "#4ade80", CLOSED: "#94a3b8" };
@@ -46,7 +50,7 @@ export default function SupportPage() {
     <div>
       <h1 style={{ fontSize: 22, fontWeight: 700, color: "#f1f5f9", marginBottom: 8 }}>Support requests</h1>
       <p style={{ color: "#64748b", fontSize: 14, marginBottom: 16 }}>
-        Date changes, extra baggage, meals/seats, name corrections and other help requests from customers. Your reply note is shown to the customer on their booking.
+        Website service enquiries (Umrah hotels, transfers, car rental, holidays, visa, insurance) and help requests on bookings (date changes, baggage, meals/seats, name corrections). Contact enquiries directly by WhatsApp, phone or email; on bookings your reply note is shown to the customer.
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
         {["", ...STATUSES].map((s) => (

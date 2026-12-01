@@ -115,7 +115,7 @@ test("e-ticket email (HTML): split allowances; supplier text is escaped", () => 
   const base = {
     bookingRef: "bk-0002", pnr: "88IZ5R", ticketNumbers: [], airline: "AI", airlineName: "Air India", flightNumber: "933",
     origin: "COK", destination: "DXB", departureTime: "2026-12-20T10:00:00", arrivalTime: "2026-12-20T12:45:00", cabinClass: "ECONOMY",
-    passengers: [], totalAmount: 15900, currency: "INR", isRefundable: false, brandName: "BILADI LINKS LLC", primaryColor: "#101D35",
+    passengers: [], totalAmount: 15900, currency: "INR", isRefundable: false, brandName: "BILADI LINKS Company", primaryColor: "#101D35",
   };
   const html = renderETicketHtml({ ...base, baggage: { checked: "25 Kg,7 Kg", cabin: "As per airline" }, supplier: "AKBAR" });
   assert.match(html, /Cabin Baggage<\/div>\s*<div class="value">7 kg<\/div>/);

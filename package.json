@@ -2,7 +2,7 @@
   "name": "biladibooking",
   "private": true,
   "version": "0.1.0",
-  "description": "BILADI LINKS LLC — Multi-tenant white-label B2B/B2C travel portal",
+  "description": "BILADI LINKS Company — Multi-tenant white-label B2B/B2C travel portal",
   "scripts": {
     "build":          "turbo run build",
     "dev":            "turbo run dev",

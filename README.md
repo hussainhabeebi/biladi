@@ -3,9 +3,9 @@
 **Your Journey. Our Commitment.**
 
 BILADI BOOKING ([www.biladibookings.com](https://www.biladibookings.com)) is the online
-booking platform of **BILADI LINKS LLC**, Riyadh, Saudi Arabia.
+booking platform of **BILADI LINKS Company**, Riyadh, Saudi Arabia.
 
-> BILADI BOOKING is a digital booking brand owned and operated by BILADI LINKS LLC, Saudi Arabia.
+> BILADI BOOKING is a digital booking brand owned and operated by BILADI LINKS Company, Saudi Arabia.
 
 This is the BILADI BOOKING codebase. See [`docs/biladi-booking-proposal.md`](docs/biladi-booking-proposal.md)
 for the development proposal, and [`docs/biladi-go-live-checklist.md`](docs/biladi-go-live-checklist.md)
@@ -42,9 +42,9 @@ node --import ./packages/db/node_modules/tsx/dist/loader.mjs --test apps/api/tes
 
 Copy `.env.example` to `.env` for local values. Cloudflare resource IDs in
 `apps/api/wrangler.toml` are placeholders (`REPLACE_WITH_…`) — create BILADI's own
-D1 database, KV namespaces, R2 buckets and queues in the BILADI LINKS LLC Cloudflare
+D1 database, KV namespaces, R2 buckets and queues in the BILADI LINKS Company Cloudflare
 account and paste the IDs before the first deploy.
 
 ## Contact
 
-BILADI LINKS LLC · Riyadh, Saudi Arabia · info@biladilinks.com · WhatsApp +966 57 934 0556
+BILADI LINKS Company · Riyadh, Saudi Arabia · info@biladilinks.com · WhatsApp +966 57 934 0556

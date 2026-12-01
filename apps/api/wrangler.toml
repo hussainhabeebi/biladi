@@ -2,7 +2,7 @@ name = "biladi-api"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 compatibility_flags = ["nodejs_compat"]
-# account_id: set via the CLOUDFLARE_ACCOUNT_ID env var / GitHub secret (BILADI LINKS LLC Cloudflare account)
+# account_id: set via the CLOUDFLARE_ACCOUNT_ID env var / GitHub secret (BILADI LINKS Company Cloudflare account)
 workers_dev = false
 
 # ── Custom Domain ────────────────────────────────────────────────

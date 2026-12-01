@@ -1,6 +1,6 @@
 # BILADI BOOKING — Development Proposal
 
-**Client:** BILADI LINKS LLC, Riyadh, Saudi Arabia
+**Client:** BILADI LINKS Company, Riyadh, Saudi Arabia
 **Platform:** BILADI BOOKING — www.biladibookings.com
 **Tagline:** Your Journey. Our Commitment.
 
@@ -169,7 +169,7 @@ approval → payment → confirmation → ticket/voucher delivery.*
 
 ## 9. Hosting and infrastructure proposal
 
-- All accounts owned by **BILADI LINKS LLC** (Cloudflare, GitHub, domain registrar, Meta
+- All accounts owned by **BILADI LINKS Company** (Cloudflare, GitHub, domain registrar, Meta
   WhatsApp, payment gateway, suppliers). Vendor gets delegated access only.
 - Cloudflare: DNS, CDN, SSL, WAF, DDoS, bot protection, rate limiting.
 - Separate **staging** and **production** environments.
@@ -236,18 +236,18 @@ uses the same API with no backend rebuild.
 Proposed terms (to confirm in the contract):
 
 - All **BILADI-specific** work — branding, logo, designs, content, configurations, BILADI's
-  data and the BILADI deployment — is owned by **BILADI LINKS LLC** on full payment.
-- The source code is delivered to a **GitHub repository owned by BILADI LINKS LLC**, with
+  data and the BILADI deployment — is owned by **BILADI LINKS Company** on full payment.
+- The source code is delivered to a **GitHub repository owned by BILADI LINKS Company**, with
   documentation and deployment instructions, and BILADI may host and modify it independently.
 - The underlying booking-engine code that pre-existed this project remains the vendor's
   background IP; BILADI receives a **perpetual, non-exclusive, royalty-free licence** to use
   and modify it for BILADI's own businesses. *(Alternative: full assignment for an agreed fee
   — [set].)*
-- All customer and booking data belongs to BILADI LINKS LLC and is never used by the vendor
+- All customer and booking data belongs to BILADI LINKS Company and is never used by the vendor
   for other clients.
 - Third-party supplier, payment and messaging accounts are opened in BILADI's name.
 
 ---
 
-**Contact:** BILADI LINKS LLC · Riyadh, Saudi Arabia · info@biladilinks.com ·
+**Contact:** BILADI LINKS Company · Riyadh, Saudi Arabia · info@biladilinks.com ·
 WhatsApp +966 57 934 0556 · [Office location](https://maps.app.goo.gl/5YBVj11oz34ZQDME9)
