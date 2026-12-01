@@ -1,5 +1,5 @@
 /* Travel services + enquiry page. Brand: navy #101D35, gold #D5AD57, light greys. */
-.svc-page { --navy:#101D35; --gold:#D5AD57; --gold-soft:#f7efdc; --ink:#142b45; --muted:#5d7086; --line:#e3e9f0; background:#fff; color:var(--ink); }
+.svc-page, .enq-form { --navy:#101D35; --gold:#D5AD57; --gold-soft:#f7efdc; --ink:#142b45; --muted:#5d7086; --line:#e3e9f0; background:#fff; color:var(--ink); }
 .svc-shell { max-width:1180px; width:calc(100% - 80px); margin:0 auto; padding:40px 0; }
 .svc-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 .svc-kicker { color:var(--gold); font-size:11px; letter-spacing:.16em; font-weight:750; margin:0 0 10px; }

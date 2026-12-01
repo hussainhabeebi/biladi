@@ -1,6 +1,5 @@
 import "./homepage.css";
-import SearchWidget from "./components/SearchWidget";
-import HeroBanner from "./components/HeroBanner";
+import HomeHero from "./components/HomeHero";
 import PopularRoutes from "./components/PopularRoutes";
 import ServiceIcon from "./components/ServiceIcon";
 import { HOTELS_ENABLED } from "./lib/features";
@@ -35,11 +34,7 @@ const steps = [
 export default function HomePage() {
   return (
     <main className="home-phase1">
-      <HeroBanner banners={[]} />
-      <section id="flight-search" className="home-shell search-overlap">
-        <h2 className="section-kicker book-flight-title">Book your Flight</h2>
-        <SearchWidget />
-      </section>
+      <HomeHero />
 
       {/* Every service from the brief: flights book online, the rest open a quote form. */}
       <section className="home-shell home-services" aria-labelledby="home-services-title">

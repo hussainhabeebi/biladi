@@ -41,7 +41,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/" className="site-logo-link">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo.png" alt="BILADI LINKS Company" height={34} className="site-logo" />
-            <span className="site-brand-name">BILADI BOOKING</span>
+            <span className="site-brand-name">BILADI BOOKING<small className="site-brand-tagline">Your Journey. Our Commitment.</small></span>
           </a>
           <SiteNav />
         </header>

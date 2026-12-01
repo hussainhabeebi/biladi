@@ -12,7 +12,8 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "sent"; reference:
 const CONTACT_LABEL: Record<Contact, string> = { WHATSAPP: "WhatsApp", CALL: "Phone call", EMAIL: "Email" };
 const today = () => new Date().toISOString().slice(0, 10);
 
-export default function EnquiryForm({ initial }: { initial: ServiceKey }) {
+// compact: inside the homepage search card, where the tabs above already choose the service.
+export default function EnquiryForm({ initial, compact = false }: { initial: ServiceKey; compact?: boolean }) {
   const [serviceKey, setServiceKey] = useState<ServiceKey>(initial);
   const service = serviceByKey(serviceKey) ?? SERVICES[2];
   const [details, setDetails] = useState<Record<string, Record<string, string>>>({});
@@ -72,8 +73,8 @@ export default function EnquiryForm({ initial }: { initial: ServiceKey }) {
   }
 
   return (
-    <form className="enq-form" onSubmit={submit} noValidate={false}>
-      <fieldset className="enq-services">
+    <form className={`enq-form${compact ? " enq-compact" : ""}`} onSubmit={submit} noValidate={false}>
+      {!compact && <fieldset className="enq-services">
         <legend>What do you need?</legend>
         <div className="enq-service-grid">
           {SERVICES.filter((s) => s.key !== "FLIGHT" || serviceKey === "FLIGHT").map((s) => (
@@ -83,7 +84,7 @@ export default function EnquiryForm({ initial }: { initial: ServiceKey }) {
             </label>
           ))}
         </div>
-      </fieldset>
+      </fieldset>}
 
       <p className="enq-intro">{service.intro}</p>
 

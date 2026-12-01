@@ -81,7 +81,7 @@ export default function SiteNav() {
 
   // Keep existing fixed payment and journey actions unobstructed.
   const showMobileTabs = !["/book", "/checkout", "/search/journey", "/hotels/book", "/insurance/booking", "/pay"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
-  const accountLabel = accountName || "Account";
+  const accountLabel = accountName || "Sign in";
   const active = pathname === "/search" || pathname.startsWith("/search/") || pathname === "/book" || pathname.startsWith("/book/") || pathname === "/checkout" || pathname.startsWith("/checkout/")
     ? "flights"
     : pathname === "/group-fares" || pathname.startsWith("/group-fares/")
@@ -92,6 +92,8 @@ export default function SiteNav() {
         ? "insurance"
       : pathname === "/services" || pathname.startsWith("/services/")
         ? "services"
+      : pathname === "/contact"
+        ? "support"
       : pathname === "/trips" || pathname.startsWith("/trips/")
         ? "trips"
         : pathname === "/wallet" || pathname.startsWith("/wallet/")
@@ -121,7 +123,8 @@ export default function SiteNav() {
   // Group fares sits next to Flights while Admin has group fares on the website and one is open.
   const showGroupFares = groupFares || pathname.startsWith("/group-fares");
   const groupFaresItem = { key: "group-fares", label: "Group fares", href: "/group-fares" };
-  const primaryItems = [{ key: "home", label: "Home", href: "/" }, ...shown.filter(({ key }) => ["flights", "hotels", "services", "trips"].includes(key))]
+  // The logo leads home, so the header lists services, support and trips (homepage tabs pick a service).
+  const primaryItems = [...shown.filter(({ key }) => ["flights", "hotels", "services", "trips"].includes(key)), { key: "support", label: "Support", href: "/contact" }]
     .flatMap((item) => (item.key === "flights" && showGroupFares ? [item, groupFaresItem] : [item]));
   function isActive(key: string) { return key === "home" ? pathname === "/" : active === key; }
   const secondaryItems = [
