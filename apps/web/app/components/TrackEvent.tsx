@@ -11,10 +11,10 @@ export function TrackEvent({ name, event }: { name: "search" | "view_item"; even
   return null;
 }
 
-export function CookieSettingsLink() {
+export function CookieSettingsLink({ label = "Cookie settings" }: { label?: string }) {
   return (
     <a href="#cookie-settings" onClick={(e) => { e.preventDefault(); window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT)); }}>
-      Cookie settings
+      {label}
     </a>
   );
 }

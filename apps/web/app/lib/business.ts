@@ -6,6 +6,7 @@ export const BUSINESS = {
   // Official name on the Commercial Registration and VAT certificates
   // (one-person limited liability company; Arabic: شركة بيلادي لينكس).
   legalName:    "BILADI LINKS Company",
+  legalNameAr:  "شركة بيلادي لينكس",     // exactly as on the National Address proof
   tagline:      "Your Journey. Our Commitment.",
   // Footer legal statement required by the brand brief.
   legalStatement: "BILADI BOOKING is a digital booking brand owned and operated by BILADI LINKS Company, Saudi Arabia.",

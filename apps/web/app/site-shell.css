@@ -165,3 +165,36 @@ body:has(.biladi-header) { padding-top:72px; }
  body .mobile-tab-bar a[aria-current="page"] { color:#101D35; background:#f5f1e6; }
  body .mobile-tab-bar a[aria-current="page"] svg { color:#b8913c; }
 }
+
+/* Header links are only My Trips + Support now: Group fares lives in the More menu on every screen. */
+body .biladi-header .home-mobile-menu-panel .secondary-group-fares { display:flex; }
+
+/* Language switch (English / العربية). */
+body .biladi-header .nav-lang { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border:1px solid #ffffff38; border-radius:999px; background:transparent; color:#fff; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+body .biladi-header .nav-lang:hover { background:#ffffff12; border-color:#D5AD57; }
+body .biladi-header .nav-lang svg { color:#D5AD57; }
+body .biladi-header .nav-lang[lang="ar"] span { font-family:"IBM Plex Sans Arabic",Inter,sans-serif; font-size:14px; }
+body .biladi-header .nav-lang:focus-visible { outline:3px solid #D5AD57; outline-offset:3px; }
+@media(max-width:767px) {
+ body .biladi-header .nav-lang { padding:0 10px; }
+ body .biladi-header .nav-lang svg { display:none; }
+ body .biladi-header .nav-currency select { width:64px; }
+}
+@media(max-width:380px) { body .biladi-header .site-brand-name { font-size:13px; } }
+
+/* Arabic sections (lang="ar" dir="rtl"): Arabic font, no letter-spacing (it breaks joined letters),
+   mirrored arrows. */
+[lang="ar"][dir="rtl"], [lang="ar"][dir="rtl"] :is(h1,h2,h3,p,a,button,label,input,select,textarea,span,legend,small,li) { font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif; }
+[lang="ar"][dir="rtl"] * { letter-spacing:0 !important; }
+[lang="ar"][dir="rtl"] .rtl-flip { display:inline-block; transform:scaleX(-1); }
+[lang="ar"][dir="rtl"] input[type="tel"], [lang="ar"][dir="rtl"] input[type="email"] { direction:ltr; text-align:right; }
+body .biladi-header[dir="rtl"] .home-mobile-menu-panel { right:auto; left:0; }
+/* WhatsApp button sits bottom-left on Arabic pages. */
+.wa-float.wa-float-rtl { right:auto; left:20px; }
+.wa-float.wa-float-rtl .wa-float-label { font-family:"IBM Plex Sans Arabic",Inter,sans-serif; }
+@media (max-width:767px) { .wa-float.wa-float-rtl { left:16px; } }
+/* Arabic needs a little more size than Latin at small sizes. */
+.biladi-header[dir="rtl"] .site-brand-tagline { font-size:12px; }
+[lang="ar"][dir="rtl"] :is(.bh-kicker, .svc-kicker, .section-kicker) { font-size:13px; }
+[lang="ar"][dir="rtl"] :is(.home-service-tag, .offer-number) { font-size:12px; }
+.biladi-footer[dir="rtl"] .footer-logo-link small { font-size:12px; }
