@@ -1,11 +1,11 @@
 # BILADI BOOKING — go-live checklist
 
-What was done when the ZamraBooking codebase was copied, and what is still needed
+What has been set up so far, and what is still needed
 before biladibookings.com can take real bookings.
 
-## Done in this copy
+## Done
 
-- All Zamra / ZamraBooking names, package scopes (`@biladibooking/*`), resource names
+- BILADI BOOKING / BILADI LINKS LLC names, package scopes (`@biladibooking/*`), resource names
   (`biladi-db`, `biladi-api`, `biladi-web`, …), domains (`*.biladibookings.com`) and
   sender names renamed to BILADI BOOKING / BILADI LINKS LLC.
 - New logo (`brand/`) and app icons, favicon, PWA manifest.
@@ -15,16 +15,16 @@ before biladibookings.com can take real bookings.
   statement, Saudi governing law in the Terms.
 - Saudi defaults: +966 first in the sign-in country list, Saudi mobile formats accepted
   (05…, 5…, 9665…), SA as default passenger nationality, Saudi popular routes.
-- Zamra's Cloudflare account ID, D1 database ID and KV namespace IDs removed
-  (`REPLACE_WITH_…` placeholders) so the new client never writes into Zamra's data.
+- Own Cloudflare resources for BILADI: D1 `biladi-db`, KV, R2 and queues
+  (configured in `apps/api/wrangler.toml`; nothing is shared with any other platform).
 
 ## Must be done before launch
 
 ### Infrastructure (BILADI LINKS LLC accounts)
-- [ ] Cloudflare account; add `biladibookings.com` zone; enable SSL (Full strict), WAF, bot protection.
-- [ ] `wrangler d1 create biladi-db`, 3 KV namespaces, R2 buckets `biladi-documents` and `biladi-public`,
-      queues `biladi-bookings` and `biladi-notifications`; paste IDs into `apps/api/wrangler.toml`.
-- [ ] Run migrations: `pnpm db:migrate`.
+- [x] Cloudflare account and `biladibookings.com` zone. To review: enable SSL (Full strict), WAF, bot protection.
+- [x] D1 `biladi-db`, 3 KV namespaces, R2 buckets `biladi-documents` and `biladi-public`,
+      queues `biladi-bookings` and `biladi-notifications`; IDs in `apps/api/wrangler.toml`.
+- [x] D1 migrations applied (Release - API + Admin workflow).
 - [ ] GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` for the deploy workflows.
 - [ ] Worker secrets (JWT secret, supplier keys, payment keys, WhatsApp token) — see `.env.example`.
 - [ ] Gateway VM (fixed outbound IP) for suppliers that whitelist IPs.
@@ -48,5 +48,5 @@ before biladibookings.com can take real bookings.
 - [ ] AI CRM integration with the BILADI LINKS AI CRM (webhooks + API keys exist; mapping is new).
 
 ### Known issues inherited from the source code
-- 4 tests in `apps/api/test/booking-confirmation.test.ts` fail on the original ZamraBooking `main`
+- 4 tests in `apps/api/test/booking-confirmation.test.ts` fail in the inherited source code
   as well; they are not caused by the rebrand. Fix before relying on that flow.

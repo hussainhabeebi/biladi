@@ -7,8 +7,7 @@ booking platform of **BILADI LINKS LLC**, Riyadh, Saudi Arabia.
 
 > BILADI BOOKING is a digital booking brand owned and operated by BILADI LINKS LLC, Saudi Arabia.
 
-This repository started as a copy of the ZamraBooking platform codebase and has been
-rebranded for BILADI BOOKING. See [`docs/biladi-booking-proposal.md`](docs/biladi-booking-proposal.md)
+This is the BILADI BOOKING codebase. See [`docs/biladi-booking-proposal.md`](docs/biladi-booking-proposal.md)
 for the development proposal, and [`docs/biladi-go-live-checklist.md`](docs/biladi-go-live-checklist.md)
 for what must be set up before launch.
 
