@@ -198,3 +198,14 @@ body .biladi-header[dir="rtl"] .home-mobile-menu-panel { right:auto; left:0; }
 [lang="ar"][dir="rtl"] :is(.bh-kicker, .svc-kicker, .section-kicker) { font-size:13px; }
 [lang="ar"][dir="rtl"] :is(.home-service-tag, .offer-number) { font-size:12px; }
 .biladi-footer[dir="rtl"] .footer-logo-link small { font-size:12px; }
+
+/* Navy header link states — final word over older homepage/global rules (some turned hover text
+   navy-on-navy). White text, soft white wash on hover, gold for the current page. */
+html body .site-header.biladi-header .site-nav .site-nav-links .nav-link { color:#d9dfe9; background:transparent; }
+html body .site-header.biladi-header .site-nav .site-nav-links .nav-link:hover,
+html body .site-header.biladi-header .site-nav .site-nav-links .nav-link:focus-visible { color:#fff; background:#ffffff1f; }
+html body .site-header.biladi-header .site-nav .site-nav-links .nav-link[aria-current=page],
+html body .site-header.biladi-header .site-nav .site-nav-links .nav-link[aria-current=page]:hover { color:#D5AD57; background:#ffffff14; }
+html body .site-header.biladi-header .site-nav .header-more summary:hover,
+html body .site-header.biladi-header .site-nav .nav-lang:hover { color:#fff; background:#ffffff1f; }
+html body .site-header.biladi-header .site-nav .home-account-link:hover { color:#101D35; background:#e2c27c; }
