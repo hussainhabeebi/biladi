@@ -25,7 +25,7 @@ before biladibookings.com can take real bookings.
 - [x] D1 `biladi-db`, 3 KV namespaces, R2 buckets `biladi-documents` and `biladi-public`,
       queues `biladi-bookings` and `biladi-notifications`; IDs in `apps/api/wrangler.toml`.
 - [x] D1 migrations applied (Release - API + Admin workflow).
-- [ ] GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` for the deploy workflows.
+- [x] GitHub secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` for the deploy workflows.
 - [ ] Worker secrets (JWT secret, supplier keys, payment keys, WhatsApp token) — see `.env.example`.
 - [ ] Gateway VM (fixed outbound IP) for suppliers that whitelist IPs.
 
