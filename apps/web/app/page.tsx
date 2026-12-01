@@ -2,7 +2,10 @@ import "./homepage.css";
 import SearchWidget from "./components/SearchWidget";
 import HeroBanner from "./components/HeroBanner";
 import PopularRoutes from "./components/PopularRoutes";
+import ServiceIcon from "./components/ServiceIcon";
 import { HOTELS_ENABLED } from "./lib/features";
+import { SERVICES, serviceHref } from "./lib/services";
+import { BUSINESS } from "./lib/business";
 import type { ReactNode } from "react";
 
 const benefits = [
@@ -36,6 +39,21 @@ export default function HomePage() {
       <section id="flight-search" className="home-shell search-overlap">
         <h2 className="section-kicker book-flight-title">Book your Flight</h2>
         <SearchWidget />
+      </section>
+
+      {/* Every service from the brief: flights book online, the rest open a quote form. */}
+      <section className="home-shell home-services" aria-labelledby="home-services-title">
+        <div className="section-kicker">MORE THAN FLIGHTS</div>
+        <h2 id="home-services-title" className="home-title">Everything for your trip</h2>
+        <div className="home-service-grid">
+          {SERVICES.map((s) => (
+            <a key={s.key} href={serviceHref(s)} className="home-service">
+              <span className="home-service-icon"><ServiceIcon service={s.key} /></span>
+              <span className="home-service-name">{s.title}</span>
+              <span className="home-service-tag">{s.href ? "Book online" : "Free quote"}</span>
+            </a>
+          ))}
+        </div>
       </section>
 
       {/* Trust bar */}
@@ -74,7 +92,8 @@ export default function HomePage() {
         <h2 className="home-title">A little more for your journey.</h2>
         <div className="biladi-offers">
           <a href="#flight-search" className="biladi-offer"><span className="offer-number">01 / FLIGHTS</span><h3>Where to next?</h3><p>Domestic and international flights from Saudi Arabia.</p><span className="offer-link">Plan your journey <span aria-hidden="true">↗</span></span></a>
-          {HOTELS_ENABLED && <a href="/hotels" className="biladi-offer biladi-offer-light"><span className="offer-number">02 / NEW HORIZONS</span><h3>Find your next stay.</h3><p>Find a place to settle in, wherever you land.</p><span className="offer-link">Explore hotels <span aria-hidden="true">↗</span></span></a>}
+          <a href="/services?type=UMRAH_HOTEL#enquiry" className="biladi-offer biladi-offer-gold"><span className="offer-number">02 / UMRAH</span><h3>Stay close to the Haram.</h3><p>Makkah and Madinah hotels within walking distance, with transfers from Jeddah and Madinah airports.</p><span className="offer-link">Get an Umrah quote <span aria-hidden="true">↗</span></span></a>
+          {HOTELS_ENABLED && <a href="/hotels" className="biladi-offer biladi-offer-light"><span className="offer-number">03 / NEW HORIZONS</span><h3>Find your next stay.</h3><p>Find a place to settle in, wherever you land.</p><span className="offer-link">Explore hotels <span aria-hidden="true">↗</span></span></a>}
         </div>
       </section>
 
@@ -107,7 +126,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-shell"><div className="wa-cta"><div><div className="section-kicker light">ALREADY PLANNING YOUR NEXT JOURNEY?</div><h2>Your next take-off starts here.</h2><p>Choose your route and dates. We’ll help you compare the options.</p></div><a href="#flight-search">Search flights <span aria-hidden="true">↗</span></a></div></section>
+      <section className="home-shell"><div className="wa-cta"><div><div className="section-kicker light">PLANNING SOMETHING BIGGER?</div><h2>Talk to a travel expert.</h2><p>Family trips, groups, Umrah and holidays — message us and a real person in Riyadh will help.</p></div><div className="wa-cta-actions"><a href={`${BUSINESS.whatsappHref}?text=${encodeURIComponent("Hello BILADI BOOKING, I need help planning a trip.")}`} target="_blank" rel="noopener">Chat on WhatsApp <span aria-hidden="true">↗</span></a><a href="/services#enquiry" className="wa-cta-alt">Request a quote <span aria-hidden="true">↗</span></a></div></div></section>
     </main>
   );
 }

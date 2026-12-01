@@ -10,7 +10,8 @@ const quickLinks = [
 ];
 const services = [
   ["Flight booking", "/#flight-search"], ...(HOTELS_ENABLED ? [["Hotels", "/hotels"]] : []),
-  ["Travel assistance", "/travel-check"],
+  ["Umrah hotels", "/services?type=UMRAH_HOTEL#enquiry"], ["Transfers & car rental", "/services?type=TRANSFER#enquiry"],
+  ["Holidays & visas", "/services?type=HOLIDAY#enquiry"], ["Travel assistance", "/travel-check"],
   ["My account", "/account"], ["Register your agency", `${PORTAL_URL}/register`],
 ];
 
@@ -20,10 +21,10 @@ export default function SiteFooter() {
       <div className="site-footer-inner">
         <div className="footer-horizon" aria-hidden="true"><span /><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="m22 2-7 20-4-9-9-4 20-7Z" /><path d="m22 2-11 11" /></svg><span /></div>
         <div className="footer-five-columns">
-          <section className="footer-brand" aria-label="BILADI LINKS LLC">
-            <a href="/" className="footer-logo-link"><img src="/logo.png" alt="BILADI LINKS LLC" width="44" height="44" /><span>BILADI BOOKING<small>Your Journey. Our Commitment.</small></span></a>
+          <section className="footer-brand" aria-label="BILADI LINKS Company">
+            <a href="/" className="footer-logo-link"><img src="/logo.png" alt="BILADI LINKS Company" width="44" height="44" /><span>BILADI BOOKING<small>Your Journey. Our Commitment.</small></span></a>
             <p>Flights, hotels, Umrah stays, transfers and more — booked online with BILADI BOOKING.</p>
-            <a href={BUSINESS.whatsappHref} className="footer-social" aria-label="Contact BILADI LINKS LLC on WhatsApp"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.3A8.5 8.5 0 1 1 20 11.5Z" /><path d="M8 7c0 5 3 8 8 8l1-2-3-1-1 1-3-3 1-1-1-2H8Z" /></svg></a>
+            <a href={BUSINESS.whatsappHref} className="footer-social" aria-label="Contact BILADI LINKS Company on WhatsApp"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M20 11.5a8.5 8.5 0 0 1-12.7 7.4L3 20l1.1-4.3A8.5 8.5 0 1 1 20 11.5Z" /><path d="M8 7c0 5 3 8 8 8l1-2-3-1-1 1-3-3 1-1-1-2H8Z" /></svg></a>
           </section>
           <nav className="footer-column" aria-label="Quick links"><h2>Quick links</h2><ul>{quickLinks.map(([label, href]) => <li key={label}><a href={href}>{label}</a></li>)}</ul></nav>
           <nav className="footer-column" aria-label="Travel services"><h2>Travel services</h2><ul>{services.map(([label, href]) => <li key={label}><a href={href}>{label}</a></li>)}</ul></nav>

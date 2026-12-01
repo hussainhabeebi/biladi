@@ -5,10 +5,11 @@ import SiteNav from "./components/SiteNav";
 import SiteFooter from "./components/SiteFooter";
 import Tracking from "./components/Tracking";
 import ReferralCapture from "./components/ReferralCapture";
+import WhatsAppButton from "./components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: "BILADI BOOKING",
-  description: "Compare flights and plan your journey — Saudi Arabia, the GCC and beyond",
+  description: "Book flights and get quotes for hotels, Umrah stays in Makkah and Madinah, transfers, car rental, holidays, visas and travel insurance — BILADI BOOKING, Riyadh, Saudi Arabia.",
   manifest: "/manifest.json",
   icons: {
     icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.png", type: "image/png", sizes: "512x512" }],
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header biladi-header">
           <a href="/" className="site-logo-link">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.png" alt="BILADI LINKS LLC" height={34} className="site-logo" />
+            <img src="/logo.png" alt="BILADI LINKS Company" height={34} className="site-logo" />
             <span className="site-brand-name">BILADI BOOKING</span>
           </a>
           <SiteNav />
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteFooter />
         <Tracking />
         <ReferralCapture />
+        <WhatsAppButton />
       </body>
     </html>
   );

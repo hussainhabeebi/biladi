@@ -196,3 +196,41 @@ body:has(.home-phase1) .footer-agent-cta { background:linear-gradient(110deg,#10
  .client-hero-link { margin-top:20px; }
  .home-phase1.home-phase1 .search-overlap { width:calc(100% - 32px); margin-top:-28px; padding-top:20px; border-radius:22px; }
 }
+
+/* All brief services under the search box (lib/services.ts). */
+.home-phase1.home-phase1 .home-services { padding-top:40px; padding-bottom:16px; }
+.home-phase1.home-phase1 .home-services .home-title { margin-bottom:22px; }
+.home-service-grid { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:12px; }
+.home-service { display:flex; flex-direction:column; align-items:center; gap:8px; padding:18px 8px 14px; border:1px solid #e3eaf1; border-radius:16px; background:#fff; color:#142b45; text-decoration:none; text-align:center; transition:border-color .15s, box-shadow .15s, transform .15s; }
+.home-service:hover { border-color:#D5AD57; box-shadow:0 10px 26px #101d3512; transform:translateY(-2px); }
+.home-service:focus-visible { outline:3px solid #D5AD57; outline-offset:3px; }
+.home-service-icon { width:50px; height:50px; display:grid; place-items:center; border-radius:14px; background:#f7efdc; color:#101D35; }
+.home-service-name { font-size:13px; font-weight:700; line-height:1.25; }
+.home-service-tag { font-size:10px; font-weight:700; letter-spacing:.04em; color:#8a6a24; }
+
+.client-hero-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.client-hero-link-alt { background:transparent; color:#fff; border:1px solid #ffffff88; }
+.client-hero-link-alt:hover { background:#ffffff1a; }
+
+.home-phase1.home-phase1 .biladi-offer.biladi-offer-gold { background:#101D35; border-color:#101D35; }
+.home-phase1.home-phase1 .biladi-offer-gold h3 { color:#D5AD57; }
+.home-phase1.home-phase1 .biladi-offer-gold p,.home-phase1.home-phase1 .biladi-offer-gold .offer-number { color:#d7deea; }
+.home-phase1.home-phase1 .biladi-offer-gold .offer-link { color:#fff; }
+
+.wa-cta-actions { z-index:1; display:flex; flex-direction:column; gap:10px; flex-shrink:0; }
+.wa-cta-actions a { display:inline-flex; gap:9px; align-items:center; justify-content:center; min-height:48px; padding:12px 18px; border-radius:11px; background:#fff; color:#101D35; text-decoration:none; font-weight:800; }
+.wa-cta-actions a.wa-cta-alt { background:transparent; color:#fff; border:1px solid #ffffff66; }
+.wa-cta-actions a:focus-visible { outline:3px solid #D5AD57; outline-offset:3px; }
+
+@media(max-width:1100px) { .home-service-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:600px) {
+ .home-service-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+ .home-service { padding:12px 4px 10px; border-radius:12px; }
+ .home-service-icon { width:42px; height:42px; border-radius:12px; }
+ .home-service-name { font-size:11px; }
+ .home-service-tag { display:none; }
+ .client-hero-actions { flex-direction:column; align-items:flex-start; gap:0; }
+ .client-hero-link-alt { margin-top:10px; }
+ .wa-cta-actions { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) { .home-service { transition:none; } .home-service:hover { transform:none; } }

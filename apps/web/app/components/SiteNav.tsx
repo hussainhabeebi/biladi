@@ -90,6 +90,8 @@ export default function SiteNav() {
       ? "hotels"
       : pathname === "/insurance" || pathname.startsWith("/insurance/")
         ? "insurance"
+      : pathname === "/services" || pathname.startsWith("/services/")
+        ? "services"
       : pathname === "/trips" || pathname.startsWith("/trips/")
         ? "trips"
         : pathname === "/wallet" || pathname.startsWith("/wallet/")
@@ -110,6 +112,7 @@ export default function SiteNav() {
   const navItems = [
     { key: "flights", label: "Flights", href: flightSearchUrl(), icon: <><path d="m3 21 8-8-6-2-2 2-2-1 3-4 9 1 6-6a2 2 0 0 1 3 3l-6 6 1 9-4 3-1-2 2-2-2-6-8 8Z" /></> },
     { key: "hotels", label: "Hotels", href: "/hotels", icon: <><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M8 7h1m6 0h1M8 11h1m6 0h1" /></> },
+    { key: "services", label: "Services", href: "/services", icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
     { key: "trips", label: "My Trips", href: "/trips", icon: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-10 0v2h2v-2" /></> },
   ];
 
@@ -118,11 +121,12 @@ export default function SiteNav() {
   // Group fares sits next to Flights while Admin has group fares on the website and one is open.
   const showGroupFares = groupFares || pathname.startsWith("/group-fares");
   const groupFaresItem = { key: "group-fares", label: "Group fares", href: "/group-fares" };
-  const primaryItems = [{ key: "home", label: "Home", href: "/" }, ...shown.filter(({ key }) => ["flights", "hotels", "trips"].includes(key))]
+  const primaryItems = [{ key: "home", label: "Home", href: "/" }, ...shown.filter(({ key }) => ["flights", "hotels", "services", "trips"].includes(key))]
     .flatMap((item) => (item.key === "flights" && showGroupFares ? [item, groupFaresItem] : [item]));
   function isActive(key: string) { return key === "home" ? pathname === "/" : active === key; }
   const secondaryItems = [
     ...shown.filter(({ key }) => key === "hotels"),
+    { key: "services-menu", label: "Umrah, transfers & more", href: "/services" },
     // Phones have no header links: Group fares is in this menu there (site-shell.css).
     ...(showGroupFares ? [groupFaresItem] : []),
     { key: "assistance", label: "Travel assistance", href: "/travel-check" },
@@ -136,7 +140,7 @@ export default function SiteNav() {
       {showMobileTabs && <div className="mobile-tab-bar" role="group" aria-label="Quick navigation">
         <Link prefetch={false} href="/" aria-current={pathname === "/" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></svg><span>Home</span></Link>
         <Link prefetch={false} href="/#flight-search" aria-current={active === "flights" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg><span>Search</span></Link>
-        {navItems.filter(({ key }) => key === "trips").map(({ key, label, href, icon }) => <Link prefetch={false} key={key} href={href} aria-current={active === key ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icon}</svg><span>{label}</span></Link>)}
+        {navItems.filter(({ key }) => key === "services" || key === "trips").map(({ key, label, href, icon }) => <Link prefetch={false} key={key} href={href} aria-current={active === key ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icon}</svg><span>{label}</span></Link>)}
         <Link prefetch={false} href="/account" aria-current={pathname.startsWith("/account") ? "page" : undefined}>{accountIcon}<span>Account</span></Link>
       </div>}
       <div className="site-nav-links">

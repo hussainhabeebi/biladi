@@ -39,6 +39,7 @@ import { fareBaggageRoutes }   from "./routes/fare-baggage.js";
 import { customerWalletRoutes } from "./routes/customer-wallet.js";
 import { customerTripRoutes, guestTripRoutes } from "./routes/trips.js";
 import { customerAccountRoutes, customerSupportRoutes, createGuestSupportRequest } from "./routes/customer-account.js";
+import { enquiryRoutes } from "./routes/enquiries.js";
 import { syncAllManualFareSheets } from "./lib/flight-sources.js";
 import { releaseGroupSeats } from "./lib/group-fares.js";
 import { runAkbarAutoChecks } from "./lib/akbar-auto-check.js";
@@ -85,6 +86,7 @@ app.route("/api/partner/v1",    partnerRoutes);
 // Guest "find my booking" — authorised by a short-lived signed trip token.
 app.route("/api/trips",          guestTripRoutes);
 app.post("/api/trips/support",   createGuestSupportRequest);
+app.route("/api/enquiries",      enquiryRoutes);   // public service enquiries (Umrah, transfers, cars, holidays, visa…)
 
 // Checkout token verification — validated by the signed JWT token itself
 app.route("/api/checkout",       checkoutRoutes);

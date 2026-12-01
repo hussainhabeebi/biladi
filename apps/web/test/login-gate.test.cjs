@@ -17,12 +17,13 @@ test("pages that need sign-in", () => {
 
 test("pages that stay open", () => {
   for (const p of ["/login", "/forgot-password", "/reset-password", "/privacy", "/terms", "/refund-policy", "/shipping-policy",
-    "/contact", "/about", "/pay", "/checkout/abc123", "/checkout/payment-result", "/trips", "/sw.js", "/manifest.json",
+    "/contact", "/about", "/services", "/pay", "/checkout/abc123", "/checkout/payment-result", "/trips", "/sw.js", "/manifest.json",
     "/robots.txt", "/logo.png", "/hero/dubai-skyline.webp", "/_next/static/chunks/app.js", "/.well-known/apple-app-site-association"]) {
     assert.equal(isOpenPath(p), true, p);
   }
   assert.equal(isOpenPath("/loginx"), false);
   assert.equal(isOpenPath("/paying"), false);
+  assert.equal(isOpenPath("/servicesx"), false);
 });
 
 test("redirect keeps where the visitor was going", () => {
