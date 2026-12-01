@@ -192,7 +192,7 @@ export default function HotelsPage() {
 
       <div className="hw-hero">
         <div className="hw-hero-inner">
-          <span className="hw-badge">STAYS ACROSS INDIA, THE GULF & BEYOND</span>
+          <span className="hw-badge">STAYS WORLDWIDE, INCLUDING MAKKAH & MADINAH</span>
           <h1 className="hw-title">Find your perfect stay</h1>
           <p className="hw-subtitle">Choose your destination and dates, then explore available stays for your trip.</p>
         </div>

@@ -4,7 +4,7 @@ import { BUSINESS } from "../lib/business";
 
 export const metadata: Metadata = {
   title: "About us | BILADI BOOKING",
-  description: "BILADI BOOKING is the online booking site of BILADI LINKS LLC, Malappuram — flights, hotels and travel insurance for India and the Gulf.",
+  description: "BILADI BOOKING is the online booking site of BILADI LINKS LLC, Riyadh, Saudi Arabia — flights, hotels and Umrah stays.",
 };
 
 export default function AboutPage() {

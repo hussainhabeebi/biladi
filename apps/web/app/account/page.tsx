@@ -54,7 +54,7 @@ export default function AccountPage() {
         <section className="account-entry-card" aria-labelledby="account-entry-title">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="account-entry-logo" src="/logo.png" alt="" width="60" height="60" />
-          <p className="account-entry-eyebrow">WELCOME TO BILADIBOOKING</p>
+          <p className="account-entry-eyebrow">WELCOME TO BILADI BOOKING</p>
           <h1 id="account-entry-title">Your BILADI BOOKING account</h1>
           <p className="account-entry-intro">{CUSTOMER_SIGN_IN_REQUIRED ? "Find a booking with your PNR and email, or sign in with email if you have an account." : "Manage your bookings, saved travellers and travel details in one place."}</p>
           {CUSTOMER_SIGN_IN_REQUIRED
