@@ -263,7 +263,7 @@ export default function BookPage() {
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   // Prices are shown in the visitor's currency (automatic exchange rates, INR per 1 unit).
   // Cards are charged in INR, or in AED for the GCC currencies.
-  const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrency>("INR");
+  const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrency>("SAR");
   const [rates, setRates] = useState<FxRates>({});
   // Leadvyne Live Agency that sent this customer (from the checkout link): tags the booking.
   const [leadAgentNumber, setLeadAgentNumber] = useState("");

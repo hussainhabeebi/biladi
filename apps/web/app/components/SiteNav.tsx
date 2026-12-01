@@ -16,7 +16,7 @@ export default function SiteNav() {
   const router = useRouter();
   const [accountName, setAccountName] = useState("");
   // One currency for the whole visit; a signed-in customer's saved choice follows their login.
-  const [currency, setCurrency] = useState<PrefCurrency>("INR");
+  const [currency, setCurrency] = useState<PrefCurrency>("SAR");
   useEffect(() => {
     const c = readPrefCurrency(); if (c) setCurrency(c);
     const onChange = (e: Event) => { const code = (e as CustomEvent).detail; if (isPrefCurrency(code)) setCurrency(code); };

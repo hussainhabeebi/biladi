@@ -17,9 +17,9 @@ export function middleware(request: NextRequest, event?: NextFetchEvent) {
   const slug = extractTenantSlug(host);
   const get = (n: string) => request.headers.get(n);
 
-  // First visit: pick the display currency from the visitor's country (Cloudflare
-  // geo header). A currency the visitor or their account chose is never replaced.
-  const geoCurrency = request.cookies.get("fp_cur") ? null : currencyForCountry(request.headers.get("cf-ipcountry"));
+  // First visit: prices in SAR (BILADI BOOKING's default currency).
+  // A currency the visitor or their account chose is never replaced.
+  const geoCurrency = request.cookies.get("fp_cur") ? null : "SAR";
   if (geoCurrency) request.cookies.set("fp_cur", geoCurrency);   // so this very render uses it
 
   // Search tracking (app/lib/visitor.ts): a random browser id, so this very render's search can use it.
@@ -66,17 +66,6 @@ export function middleware(request: NextRequest, event?: NextFetchEvent) {
   }
 
   return res;
-}
-
-const COUNTRY_CURRENCY: Record<string, string> = {
-  IN: "INR", AE: "AED", SA: "SAR", QA: "QAR", OM: "OMR", KW: "KWD", BH: "BHD",
-};
-
-// Unknown / Tor / missing country → no cookie (the site default, INR, applies).
-function currencyForCountry(country: string | null): string | null {
-  const cc = (country ?? "").toUpperCase();
-  if (!/^[A-Z]{2}$/.test(cc) || cc === "XX" || cc === "T1") return null;
-  return COUNTRY_CURRENCY[cc] ?? "USD";
 }
 
 function extractTenantSlug(host: string): string {
