@@ -198,7 +198,7 @@ export default function CheckoutClient({
           Booking Confirmed!
         </h2>
         {pnr && (
-          <div style={{ fontSize: 18, fontWeight: 700, color: "#0f172a", margin: "0 0 8px" }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: "#101D35", margin: "0 0 8px" }}>
             PNR: <span style={{ color: "#101D35" }}>{pnr}</span>
           </div>
         )}
@@ -272,7 +272,7 @@ export default function CheckoutClient({
         marginBottom: 20, border: "1px solid #E2E8F0",
       }}>
         <span style={{ fontSize: 14, color: "#64748b" }}>Total payable</span>
-        <span style={{ fontSize: 20, fontWeight: 800, color: "#0f172a" }}>
+        <span style={{ fontSize: 20, fontWeight: 800, color: "#101D35" }}>
           {currencySymbol}{parseFloat(totalAmount).toLocaleString("en-IN")}
           <span style={{ fontSize: 12, fontWeight: 400, color: "#94a3b8", marginLeft: 6 }}>{currency}</span>
         </span>
@@ -320,7 +320,7 @@ function GatewayOption({ id, label, subtitle, icon, active, onClick }: {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: 20 }}>{icon}</span>
         <div>
-          <div style={{ fontWeight: 600, fontSize: 13, color: active ? "#9F1239" : "#0f172a" }}>{label}</div>
+          <div style={{ fontWeight: 600, fontSize: 13, color: active ? "#9F1239" : "#101D35" }}>{label}</div>
           <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 1 }}>{subtitle}</div>
         </div>
         <div style={{ marginLeft: "auto", width: 16, height: 16, borderRadius: "50%",

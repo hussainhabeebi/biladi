@@ -8,7 +8,8 @@ export const WALLET_ENABLED = false;
 
 // Customer sign-in first (docs/customer-otp-login.md): every page of the customer website asks the visitor
 // to sign in first (name + mobile number while SIGN_IN_METHOD is "mobile"), except the pages in
-// lib/login-gate.ts. OFF for BILADI BOOKING: the site opens on flight search; signing in is optional.
+// lib/login-gate.ts. OFF since Dec 2026 for BILADI BOOKING: visitors and search engines see the site
+// without signing in (SEO and direct online booking in the client brief). Set to true to turn it back on.
 export const CUSTOMER_SIGN_IN_REQUIRED = false;
 // How the sign-in page signs visitors in (client's choice, Nov 2026):
 //   "mobile" — name + mobile number only, no code (a visitor record, not an account; POST /api/auth/customer/enter)

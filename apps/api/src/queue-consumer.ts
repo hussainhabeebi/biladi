@@ -872,6 +872,7 @@ async function bookPaidBooking(
   const [tenantRow] = await db
     .select({
       name:         tenants.name,
+      companyName:  tenants.companyName,
       slug:         tenants.slug,
       customDomain: tenants.customDomain,
       logoUrl:      tenants.logoUrl,
@@ -928,7 +929,7 @@ async function bookPaidBooking(
         })),
         totalAmount:  Number(booking.totalAmount),
         currency:     booking.currency,
-        brandName:    tenantRow?.name ?? "BILADI LINKS LLC",
+        brandName:    tenantRow?.companyName || tenantRow?.name || "BILADI LINKS Company",
         brandLogo:    tenantRow?.logoUrl ?? undefined,
         primaryColor: tenantRow?.primaryColor ?? "#101D35",
         supportEmail: tenantRow?.supportEmail ?? undefined,

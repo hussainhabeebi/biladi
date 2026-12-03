@@ -1,7 +1,7 @@
 .page { background: #f8fafc; padding: 0 16px 64px; }
 .hero { max-width: 1040px; margin: 0 auto; padding: 40px 0 24px; }
 .kicker { margin: 0 0 8px; color: #101D35; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.hero h1 { margin: 0; color: #0f172a; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
+.hero h1 { margin: 0; color: #101D35; font-size: clamp(28px, 4vw, 40px); line-height: 1.15; }
 .updated { margin: 10px 0 0; color: #64748b; font-size: 14px; }
 .intro { margin-top: 16px; max-width: 760px; color: #334155; font-size: 16px; line-height: 1.7; }
 .intro p { margin: 0 0 10px; }
@@ -17,8 +17,8 @@
 .article { min-width: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 8px 32px 28px; }
 .section { padding-top: 20px; scroll-margin-top: 96px; }
 .section + .section { border-top: 1px solid #f1f5f9; }
-.section h2 { margin: 4px 0 10px; color: #0f172a; font-size: 20px; }
-.section h3 { margin: 16px 0 6px; color: #0f172a; font-size: 16px; }
+.section h2 { margin: 4px 0 10px; color: #101D35; font-size: 20px; }
+.section h3 { margin: 16px 0 6px; color: #101D35; font-size: 16px; }
 .section p, .section li { color: #334155; font-size: 15px; line-height: 1.75; }
 .section p { margin: 0 0 12px; }
 .section ul, .section ol { margin: 0 0 12px; padding-left: 22px; }
@@ -26,7 +26,7 @@
 .section a, .contact a { color: #101D35; font-weight: 600; }
 .section table { width: 100%; border-collapse: collapse; margin: 4px 0 14px; font-size: 14px; }
 .section th, .section td { text-align: left; padding: 10px 12px; border: 1px solid #e2e8f0; vertical-align: top; color: #334155; line-height: 1.55; }
-.section th { background: #f8fafc; color: #0f172a; font-weight: 700; }
+.section th { background: #f8fafc; color: #101D35; font-weight: 700; }
 .tableWrap { overflow-x: auto; }
 
 .contact { list-style: none; padding: 0 !important; display: grid; gap: 6px; }

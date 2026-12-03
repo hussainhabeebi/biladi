@@ -5,12 +5,12 @@ before biladibookings.com can take real bookings.
 
 ## Done
 
-- BILADI BOOKING / BILADI LINKS LLC names, package scopes (`@biladibooking/*`), resource names
+- BILADI BOOKING / BILADI LINKS Company names, package scopes (`@biladibooking/*`), resource names
   (`biladi-db`, `biladi-api`, `biladi-web`, …), domains (`*.biladibookings.com`) and
-  sender names renamed to BILADI BOOKING / BILADI LINKS LLC.
+  sender names renamed to BILADI BOOKING / BILADI LINKS Company.
 - New logo (`brand/`) and app icons, favicon, PWA manifest.
 - Brand colours: navy `#101D35`, gold `#D5AD57` across web, admin, portal, emails and DB seed.
-- Business details (`apps/web/app/lib/business.ts`): BILADI LINKS LLC, Riyadh,
+- Business details (`apps/web/app/lib/business.ts`): BILADI LINKS Company, Riyadh,
   info@biladilinks.com, WhatsApp +966 57 934 0556, Google Maps office link, footer legal
   statement, Saudi governing law in the Terms.
 - Saudi defaults: +966 first in the sign-in country list, Saudi mobile formats accepted
@@ -20,7 +20,7 @@ before biladibookings.com can take real bookings.
 
 ## Must be done before launch
 
-### Infrastructure (BILADI LINKS LLC accounts)
+### Infrastructure (BILADI LINKS Company accounts)
 - [x] Cloudflare account and `biladibookings.com` zone. To review: enable SSL (Full strict), WAF, bot protection.
 - [x] D1 `biladi-db`, 3 KV namespaces, R2 buckets `biladi-documents` and `biladi-public`,
       queues `biladi-bookings` and `biladi-notifications`; IDs in `apps/api/wrangler.toml`.

@@ -230,7 +230,7 @@ export default async function SearchResultsPage({ searchParams }: SearchPageProp
         {/* Results column */}
         <div className="search-results-column">
           {requestedCurrency && requestedCurrency !== "INR" && !aedRate[requestedCurrency as keyof FxRates] && filteredFares.some((f) => String(f.currency ?? "INR") === "INR") && (
-            <div style={{ background: "#EFF6FF", border: "1px solid #BFDBFE", color: "#1E3A8A", borderRadius: 10, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
+            <div style={{ background: "#f5f6f8", border: "1px solid #d9dde3", color: "#101D35", borderRadius: 10, padding: "10px 14px", marginBottom: 14, fontSize: 13 }}>
               {requestedCurrency} prices aren't available right now, so fares are shown in Indian rupees (INR).
             </div>
           )}
@@ -506,7 +506,7 @@ function FareCard({ fare, options, requestedCurrency, aedRate, searchId, searchE
     needed: fare.supplier === "AKBAR" && (bag.checked.status === "UNKNOWN" || bag.cabin.status === "UNKNOWN"),
   };
   const cabinLabel = String(fare.cabinClass ?? "ECONOMY").replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
-  const badgeColor = fare.__badge === "Best overall" ? "#101D35" : fare.__badge === "Lowest fare" ? "#0f172a" : "#0369a1";
+  const badgeColor = fare.__badge === "Best overall" ? "#101D35" : fare.__badge === "Lowest fare" ? "#101D35" : "#101D35";
 
   return (
     <div className="fare-card-v2" style={{ position: "relative" }}>

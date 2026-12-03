@@ -41,7 +41,7 @@ type BookingLike = {
   totalAmount: string | number; currency: string; createdAt?: Date | string | null; flightData: unknown;
 };
 type PassengerLike = { firstName: string; lastName: string; passengerType: string };
-type TenantLike = { name?: string | null; primaryColor?: string | null; supportEmail?: string | null } | null | undefined;
+type TenantLike = { name?: string | null; companyName?: string | null; primaryColor?: string | null; supportEmail?: string | null } | null | undefined;
 
 const str = (v: unknown) => (v == null ? "" : String(v).trim());
 const iso = (v: Date | string | null | undefined) => (!v ? "" : v instanceof Date ? v.toISOString() : String(v));
@@ -80,7 +80,7 @@ export function eticketDocument(b: BookingLike, pax: PassengerLike[], tenant: Te
   const bag = baggageView(fd.baggage ?? legBaggage ?? {}, { akbar: b.supplier === "AKBAR" });
   const tickets = b.ticketNumbers ?? [];
   return {
-    brandName: str(tenant?.name) || "BILADI LINKS LLC",
+    brandName: str(tenant?.companyName) || str(tenant?.name) || "BILADI LINKS Company",
     primaryColor: /^#[0-9a-f]{6}$/i.test(str(tenant?.primaryColor)) ? str(tenant?.primaryColor) : "#101D35",
     ...(str(tenant?.supportEmail) ? { supportEmail: str(tenant?.supportEmail) } : {}),
     pnr, bookingRef: b.id, status: b.status, ...(b.createdAt ? { bookedAt: iso(b.createdAt) } : {}),

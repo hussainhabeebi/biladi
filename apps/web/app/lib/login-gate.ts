@@ -1,11 +1,13 @@
 // Which customer-website paths need sign-in when CUSTOMER_SIGN_IN_REQUIRED is on (middleware.ts).
 // Kept open: the sign-in pages themselves, legal pages (checked by PhonePe, Meta and Google Ads),
 // payment returns and payment / e-ticket links sent by WhatsApp or email, guest "find my booking",
-// and the files the site needs to run (service worker, manifest, robots, icons).
+// the travel services enquiry form (it asks for name and mobile itself, so a second sign-in step
+// would only lose enquiries from ads, WhatsApp and the AI CRM), and the files the site needs to run
+// (service worker, manifest, robots, icons).
 const OPEN_PREFIXES = [
   "/login", "/forgot-password", "/reset-password",
   "/privacy", "/terms", "/refund-policy", "/shipping-policy", "/contact", "/about",
-  "/pay", "/checkout", "/trips", "/admin",
+  "/pay", "/checkout", "/trips", "/admin", "/services",
   "/api/", "/_next/", "/.well-known/",
 ];
 const OPEN_FILES = ["/sw.js", "/manifest.json", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/icon.png", "/apple-icon.png"];

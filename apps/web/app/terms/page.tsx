@@ -12,7 +12,7 @@ export default function TermsPage() {
     <LegalPage
       current="/terms"
       title="Terms & Conditions"
-      intro={<p>These terms apply when you use {BUSINESS.website.replace("https://", "")} (the &quot;website&quot;) to search for or book flights, hotels, travel insurance or other travel services. The website is operated by <b>{BUSINESS.legalName}</b>, a limited liability company registered in {BUSINESS.address.join(", ")} (&quot;{BUSINESS.brand}&quot;, &quot;we&quot;, &quot;us&quot;). By making a booking you agree to these terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/refund-policy">Cancellation &amp; Refund Policy</a>.</p>}
+      intro={<p>These terms apply when you use {BUSINESS.website.replace("https://", "")} (the &quot;website&quot;) to search for or book flights, hotels, travel insurance or other travel services. The website is operated by <b>{BUSINESS.legalName}</b>, a limited liability company registered in the Kingdom of Saudi Arabia (Commercial Registration {BUSINESS.crNumber}, VAT number {BUSINESS.vatNumber}) (&quot;{BUSINESS.brand}&quot;, &quot;we&quot;, &quot;us&quot;). By making a booking you agree to these terms, our <a href="/privacy">Privacy Policy</a> and our <a href="/refund-policy">Cancellation &amp; Refund Policy</a>.</p>}
       sections={[
         { id: "role", title: "Our role", body: <>
           <p>{BUSINESS.brand} is a travel agent. We sell travel services that are provided by airlines, hotels, insurers and other suppliers (&quot;service providers&quot;). The service provider is responsible for delivering the service — operating the flight, providing the room or honouring the insurance policy — under its own conditions of carriage, booking rules and policy terms, which form part of your contract with it.</p>
@@ -34,7 +34,7 @@ export default function TermsPage() {
         </> },
         { id: "prices", title: "Prices and payment", body: <>
           <ul>
-            <li>Prices are shown in Indian Rupees (INR) unless another currency is clearly shown. They include the airline or hotel fare, applicable taxes and our service fee.</li>
+            <li>Prices are shown in the currency displayed next to them; if your payment is charged in a different currency, the amount charged is shown before you pay. Prices include the airline or hotel fare, applicable taxes and our service fee.</li>
             <li>Fares are dynamic and are guaranteed only once the booking is ticketed. Seat, meal and baggage add-ons are charged at the price shown when you select them.</li>
             <li>Payments are processed securely by our payment partners. We do not see or store your full card details.</li>
             <li>For &quot;hold now, pay later&quot; fares, the hold is released by the airline if payment is not completed before the time shown.</li>

@@ -129,7 +129,7 @@ export const VISA_GENERAL = [
 
 export const STATUS_LABEL: Record<VisaStatus, { label: string; color: string; bg: string }> = {
   VISA_FREE:     { label: "Visa-free",        color: "#166534", bg: "#dcfce7" },
-  ON_ARRIVAL:    { label: "Visa on arrival",  color: "#1e40af", bg: "#dbeafe" },
+  ON_ARRIVAL:    { label: "Visa on arrival",  color: "#101D35", bg: "#eceef1" },
   E_VISA:        { label: "e-Visa / online",  color: "#92400e", bg: "#fef3c7" },
   VISA_REQUIRED: { label: "Visa required",    color: "#b91c1c", bg: "#fee2e2" },
 };

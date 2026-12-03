@@ -130,7 +130,7 @@ export default function SignInLanding({ emailForm }: { emailForm: React.ReactNod
 
   return (
     <div className="zb-signin">
-      <style>{css}</style>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
       <div className="zb-bg" aria-hidden="true" />
       <main className="zb-wrap">
         <div className="zb-head">
@@ -220,14 +220,14 @@ body:has(.zb-signin) .site-footer.biladi-footer{margin-top:0!important}
 .zb-bg{position:absolute;inset:0;z-index:0;background:
   radial-gradient(900px 500px at 85% -10%, rgba(255,183,77,.55), transparent 60%),
   radial-gradient(700px 500px at -10% 110%, rgba(38,198,218,.55), transparent 60%),
-  linear-gradient(135deg,#0A1426 0%,#101D35 40%,#2A4170 75%,#22B8CF 100%)}
+  linear-gradient(135deg,#101D35 0%,#101D35 40%,#101D35 75%,#101D35 100%)}
 .zb-bg::after{content:"";position:absolute;inset:0;background:url(/hero/airplane-wing-clouds.webp) center/cover no-repeat;opacity:.18;mix-blend-mode:screen}
 .zb-wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:40px 20px 48px;display:grid;grid-template-columns:1.15fr .85fr;grid-template-areas:"head card" "tiles card";column-gap:40px;row-gap:22px;align-content:center;align-items:center;min-height:100dvh;box-sizing:border-box}
 .zb-head{grid-area:head;align-self:end}.zb-tiles{grid-area:tiles;align-self:start}.zb-card{grid-area:card}
 .zb-logo{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.25);background:#fff}
 .zb-head h1{margin:22px 0 10px;font-size:clamp(32px,4.6vw,54px);line-height:1.05;letter-spacing:-.03em;font-weight:800}
 .zb-head h1 span{background:linear-gradient(90deg,#FFD180,#FFB74D,#FF8A65);-webkit-background-clip:text;background-clip:text;color:transparent}
-.zb-lead{margin:0;max-width:520px;font-size:16px;line-height:1.55;color:#E3F2FD}
+.zb-lead{margin:0;max-width:520px;font-size:16px;line-height:1.55;color:#eceef1}
 .zb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .zb-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:1px solid rgba(255,255,255,.28);border-radius:16px;color:#fff;cursor:pointer;font:inherit;backdrop-filter:blur(6px);transition:transform .15s,box-shadow .15s}
 .zb-tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.22)}
@@ -240,18 +240,18 @@ body:has(.zb-signin) .site-footer.biladi-footer{margin-top:0!important}
 .t4{background:linear-gradient(135deg,rgba(255,202,40,.9),rgba(255,143,0,.8))}
 .t5{background:linear-gradient(135deg,rgba(79,195,247,.85),rgba(2,136,209,.75))}
 .t6{background:linear-gradient(135deg,rgba(102,187,106,.88),rgba(46,125,50,.78))}
-.zb-card{background:#fff;color:#10233e;border-radius:22px;padding:30px 28px;box-shadow:0 24px 60px rgba(4,20,48,.35)}
+.zb-card{background:#fff;color:#101D35;border-radius:22px;padding:30px 28px;box-shadow:0 24px 60px rgba(4,20,48,.35)}
 .zb-card h2{margin:0;font-size:24px;letter-spacing:-.02em}
 .zb-sub{margin:6px 0 18px;color:#5b6b82;font-size:14px;line-height:1.5}
 .zb-going{margin:-8px 0 14px;padding:8px 12px;border-radius:10px;background:#F4F1EA;color:#101D35;font-size:13px}
 .zb-err{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FEE2E2;color:#991B1B;font-size:13px}
 .zb-form{display:flex;flex-direction:column;gap:14px}
 .zb-form label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#243a55}
-.zb-form input,.zb-form select{min-height:50px;padding:0 14px;border:1.5px solid #cad5e2;border-radius:12px;font:400 16px var(--font-body);color:#10233e;background:#fff;outline:0;box-sizing:border-box;width:100%}
-.zb-form input:focus,.zb-form select:focus{border-color:#101D35;box-shadow:0 0 0 3px #DCE8F6}
+.zb-form input,.zb-form select{min-height:50px;padding:0 14px;border:1.5px solid #cad5e2;border-radius:12px;font:400 16px var(--font-body);color:#101D35;background:#fff;outline:0;box-sizing:border-box;width:100%}
+.zb-form input:focus,.zb-form select:focus{border-color:#101D35;box-shadow:0 0 0 3px #eceef1}
 .zb-phone{display:flex;gap:8px}.zb-phone select{width:auto;flex:0 0 auto;padding:0 8px}
 .zb-code{text-align:center;letter-spacing:.5em;font-size:22px!important;font-weight:700!important}
-.zb-btn{min-height:52px;border:0;border-radius:12px;background:linear-gradient(90deg,#101D35,#2A4170);color:#fff;font:800 16px var(--font-body);cursor:pointer;box-shadow:0 8px 18px rgba(13,75,150,.3)}
+.zb-btn{min-height:52px;border:0;border-radius:12px;background:linear-gradient(90deg,#101D35,#101D35);color:#fff;font:800 16px var(--font-body);cursor:pointer;box-shadow:0 8px 18px rgba(16,29,53,.3)}
 .zb-btn:disabled{opacity:.6;cursor:default;box-shadow:none}
 .zb-note{color:#64748b;font-size:12px;line-height:1.5}.zb-note a{color:#101D35}
 .zb-row{display:flex;justify-content:space-between;gap:10px}

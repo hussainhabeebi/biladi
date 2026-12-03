@@ -1,5 +1,5 @@
-.page { max-width: 1280px; margin: 0 auto; padding: 24px 28px 48px; color: #10243e; }
-.summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; margin-bottom: 24px; border: 1px solid #e1e7ef; border-radius: 16px; background: #f5f8fc; }
+.page { max-width: 1280px; margin: 0 auto; padding: 24px 28px 48px; color: #101D35; }
+.summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 24px; margin-bottom: 24px; border: 1px solid #e1e7ef; border-radius: 16px; background: #f5f6f8; }
 .eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #64748b; }
 .summary h1 { margin: 0; font-size: clamp(22px, 3vw, 28px); line-height: 1.25; letter-spacing: -.025em; }
 .context { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; font-size: 13px; color: #52647b; }
@@ -26,9 +26,9 @@
 .previousPrice { font-size: 12px; text-decoration: line-through; color: #64748b; }
 .stay { margin: 6px 0 0; font-size: 12px; color: #64748b; }
 .book { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 0 22px; border-radius: 9px; background: #101D35; color: white; font-weight: 700; font-size: 13px; text-decoration: none; transition: background .2s; }
-.book:hover { background: #0A1426; }
-.newSearch:hover { background: #F4F9FE; }
-.book:focus-visible, .newSearch:focus-visible { outline: 3px solid #10243e; outline-offset: 3px; }
+.book:hover { background: #101D35; }
+.newSearch:hover { background: #f5f6f8; }
+.book:focus-visible, .newSearch:focus-visible { outline: 3px solid #101D35; outline-offset: 3px; }
 .unavailable { font-size: 12px; color: #64748b; }
 .empty { padding: 40px 24px; border: 1px solid #e0e6ee; border-radius: 16px; text-align: center; color: #64748b; background: white; overflow-wrap: anywhere; }
 @media (min-width: 1024px) and (max-width: 1150px) { .card { grid-template-columns: 260px minmax(0,1fr) 190px; } .info { padding: 18px; } .priceArea { padding: 0 16px; } }

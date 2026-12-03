@@ -6,7 +6,7 @@ const pax = [
   { firstName: "Anand", lastName: "Kumar", passengerType: "ADULT" },
   { firstName: "Zoë", lastName: "Kumar", passengerType: "CHILD" },
 ];
-const tenant = { name: "BILADI LINKS LLC", primaryColor: "#101D35", supportEmail: "help@biladibookings.com" };
+const tenant = { name: "BILADI LINKS Company", primaryColor: "#101D35", supportEmail: "help@biladibookings.com" };
 const akbar = (over: Record<string, unknown> = {}) => ({
   id: "bk-0001", status: "TICKETED", supplier: "AKBAR", pnr: "88IZ5R", ticketNumbers: ["0987345536870"],
   origin: "BOM", destination: "DEL", departureDate: new Date("2026-12-15T00:00:00Z"), cabinClass: "ECONOMY",
@@ -32,7 +32,7 @@ test("the PDF carries the booking's PNR, travellers, flight and only the issued 
   assert.ok(pdf.trimEnd().endsWith("%%EOF"));
   for (const s of ["(88IZ5R)", "(Anand Kumar)", "(Zoë Kumar)", "(0987345536870)", "(Pending)", "(BOM)", "(DEL)",
     "(IndiGo  ·  6E 2101)", "(06:00  Tue, 15 Dec 2026)", "(08:10  Tue, 15 Dec 2026)", "(7 kg)", "(15 kg)", "(Non-refundable)",
-    "(INR 10,450.50)", "(bk-0001)", "(BILADI LINKS LLC)"]) {
+    "(INR 10,450.50)", "(bk-0001)", "(BILADI LINKS Company)"]) {
     assert.ok(pdf.includes(s), `missing ${s}`);
   }
 });

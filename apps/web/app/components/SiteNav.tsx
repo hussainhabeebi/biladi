@@ -8,12 +8,14 @@ import { CURRENCY_EVENT, isPrefCurrency, readPrefCurrency, savePrefCurrency, syn
 import { SHOWN_CURRENCIES } from "../lib/fx";
 import { CUSTOMER_SIGN_IN_REQUIRED, HOTELS_ENABLED } from "../lib/features";
 import { isOpenPath } from "../lib/login-gate";
+import { setLanguage, useT } from "./LangProvider";
 
 function flightSearchUrl() { return "/#flight-search"; }
 
 export default function SiteNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const { lang, t } = useT();
   const [accountName, setAccountName] = useState("");
   // One currency for the whole visit; a signed-in customer's saved choice follows their login.
   const [currency, setCurrency] = useState<PrefCurrency>("SAR");
@@ -81,7 +83,7 @@ export default function SiteNav() {
 
   // Keep existing fixed payment and journey actions unobstructed.
   const showMobileTabs = !["/book", "/checkout", "/search/journey", "/hotels/book", "/insurance/booking", "/pay"].some((route) => pathname === route || pathname.startsWith(`${route}/`));
-  const accountLabel = accountName || "Account";
+  const accountLabel = accountName || t("nav.signIn");
   const active = pathname === "/search" || pathname.startsWith("/search/") || pathname === "/book" || pathname.startsWith("/book/") || pathname === "/checkout" || pathname.startsWith("/checkout/")
     ? "flights"
     : pathname === "/group-fares" || pathname.startsWith("/group-fares/")
@@ -90,6 +92,10 @@ export default function SiteNav() {
       ? "hotels"
       : pathname === "/insurance" || pathname.startsWith("/insurance/")
         ? "insurance"
+      : pathname === "/services" || pathname.startsWith("/services/")
+        ? "services"
+      : pathname === "/contact"
+        ? "support"
       : pathname === "/trips" || pathname.startsWith("/trips/")
         ? "trips"
         : pathname === "/wallet" || pathname.startsWith("/wallet/")
@@ -108,53 +114,63 @@ export default function SiteNav() {
   );
 
   const navItems = [
-    { key: "flights", label: "Flights", href: flightSearchUrl(), icon: <><path d="m3 21 8-8-6-2-2 2-2-1 3-4 9 1 6-6a2 2 0 0 1 3 3l-6 6 1 9-4 3-1-2 2-2-2-6-8 8Z" /></> },
-    { key: "hotels", label: "Hotels", href: "/hotels", icon: <><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M8 7h1m6 0h1M8 11h1m6 0h1" /></> },
-    { key: "trips", label: "My Trips", href: "/trips", icon: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-10 0v2h2v-2" /></> },
+    { key: "flights", label: t("nav.flights"), href: flightSearchUrl(), icon: <><path d="m3 21 8-8-6-2-2 2-2-1 3-4 9 1 6-6a2 2 0 0 1 3 3l-6 6 1 9-4 3-1-2 2-2-2-6-8 8Z" /></> },
+    { key: "hotels", label: t("nav.hotels"), href: "/hotels", icon: <><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16M2 21h20M9 21v-5h6v5M8 7h1m6 0h1M8 11h1m6 0h1" /></> },
+    { key: "services", label: t("nav.services"), href: "/services", icon: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></> },
+    { key: "trips", label: t("nav.trips"), href: "/trips", icon: <><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18m-10 0v2h2v-2" /></> },
   ];
 
   const portalUrl = (process.env.NEXT_PUBLIC_PORTAL_URL ?? "https://portal.biladibookings.com").replace(/\/+$/, "");
   const shown = navItems.filter(({ key }) => key !== "hotels" || HOTELS_ENABLED);
   // Group fares sits next to Flights while Admin has group fares on the website and one is open.
   const showGroupFares = groupFares || pathname.startsWith("/group-fares");
-  const groupFaresItem = { key: "group-fares", label: "Group fares", href: "/group-fares" };
-  const primaryItems = [{ key: "home", label: "Home", href: "/" }, ...shown.filter(({ key }) => ["flights", "hotels", "trips"].includes(key))]
-    .flatMap((item) => (item.key === "flights" && showGroupFares ? [item, groupFaresItem] : [item]));
+  const groupFaresItem = { key: "group-fares", label: t("nav.groupFares"), href: "/group-fares" };
+  // Header links: My Trips and Support only. The logo leads home, the homepage tabs pick a service,
+  // and everything else is in the More menu.
+  const primaryItems = [...shown.filter(({ key }) => key === "trips"), { key: "support", label: t("nav.support"), href: "/contact" }];
   function isActive(key: string) { return key === "home" ? pathname === "/" : active === key; }
   const secondaryItems = [
-    ...shown.filter(({ key }) => key === "hotels"),
-    // Phones have no header links: Group fares is in this menu there (site-shell.css).
+    { key: "menu-flights", label: t("nav.flights"), href: flightSearchUrl() },
     ...(showGroupFares ? [groupFaresItem] : []),
-    { key: "assistance", label: "Travel assistance", href: "/travel-check" },
-    { key: "agents", label: "Agent Portal", href: `${portalUrl}/login` },
-    { key: "register", label: "Register your agency", href: `${portalUrl}/register` },
-    { key: "contact", label: "Contact & support", href: "/contact" },
+    ...shown.filter(({ key }) => key === "hotels").map((i) => ({ ...i, key: "menu-hotels" })),
+    { key: "services-menu", label: t("nav.servicesMenu"), href: "/services" },
+    { key: "assistance", label: t("nav.assistance"), href: "/travel-check" },
+    { key: "agents", label: t("nav.agents"), href: `${portalUrl}/login` },
+    { key: "register", label: t("nav.register"), href: `${portalUrl}/register` },
+    { key: "payments", label: t("nav.payments"), href: "/payments" },
+    { key: "faq", label: t("nav.faq"), href: "/faq" },
+    { key: "contact", label: t("nav.contact"), href: "/contact" },
   ];
 
   return (
     <nav className="site-nav" aria-label="Main navigation">
       {showMobileTabs && <div className="mobile-tab-bar" role="group" aria-label="Quick navigation">
-        <Link prefetch={false} href="/" aria-current={pathname === "/" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></svg><span>Home</span></Link>
-        <Link prefetch={false} href="/#flight-search" aria-current={active === "flights" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg><span>Search</span></Link>
-        {navItems.filter(({ key }) => key === "trips").map(({ key, label, href, icon }) => <Link prefetch={false} key={key} href={href} aria-current={active === key ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icon}</svg><span>{label}</span></Link>)}
-        <Link prefetch={false} href="/account" aria-current={pathname.startsWith("/account") ? "page" : undefined}>{accountIcon}<span>Account</span></Link>
+        <Link prefetch={false} href="/" aria-current={pathname === "/" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></svg><span>{t("nav.home")}</span></Link>
+        <Link prefetch={false} href="/#flight-search" aria-current={active === "flights" ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg><span>{t("nav.search")}</span></Link>
+        {navItems.filter(({ key }) => key === "services" || key === "trips").map(({ key, label, href, icon }) => <Link prefetch={false} key={key} href={href} aria-current={active === key ? "page" : undefined}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">{icon}</svg><span>{label}</span></Link>)}
+        <Link prefetch={false} href="/account" aria-current={pathname.startsWith("/account") ? "page" : undefined}>{accountIcon}<span>{t("nav.account")}</span></Link>
       </div>}
       <div className="site-nav-links">
         {primaryItems.map(({ key, label, href }) => <a key={key} href={href} className={navClass(key)} aria-current={isActive(key) ? "page" : undefined}>{label}</a>)}
       </div>
       <div className="header-actions">
+      <button type="button" className="nav-lang" lang={lang === "ar" ? "en" : "ar"} aria-label={t("nav.switchAria")}
+        onClick={() => setLanguage(lang === "ar" ? "en" : "ar")}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+        <span>{t("nav.switchTo")}</span>
+      </button>
       <a href="/#flight-search" className="header-icon header-search" aria-label="Find flights"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></svg></a>
       <label className="nav-currency" title="Prices are shown in this currency on every search">
-        <span className="sr-only">Currency</span>
-        <select value={currency} onChange={(e) => { if (isPrefCurrency(e.target.value)) changeCurrency(e.target.value); }} aria-label="Currency">
+        <span className="sr-only">{t("nav.currency")}</span>
+        <select value={currency} onChange={(e) => { if (isPrefCurrency(e.target.value)) changeCurrency(e.target.value); }} aria-label={t("nav.currency")}>
           {SHOWN_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code === "INR" ? "₹ INR" : c.code === "USD" ? "$ USD" : c.code}</option>)}
         </select>
       </label>
       <a href="/account" aria-label={accountLabel} className="nav-link home-account-link"><span className="site-account-icon-wrap">{accountIcon}</span><span className="site-account-label" title={accountLabel}>{accountLabel}</span></a>
       <details className="home-mobile-menu header-more" onKeyDown={(event) => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}>
-        <summary aria-label="More navigation"><span className="header-more-label">More</span><span className="home-mobile-menu-icon" aria-hidden="true"><i /><i /><i /></span></summary>
+        <summary aria-label={t("nav.moreAria")}><span className="header-more-label">{t("nav.more")}</span><span className="home-mobile-menu-icon" aria-hidden="true"><i /><i /><i /></span></summary>
         <div className="home-mobile-menu-panel" onClick={(event) => { if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open"); }}>
-          <span className="header-menu-heading">Explore Biladi</span>
+          <span className="header-menu-heading">{t("nav.menuHeading")}</span>
           {secondaryItems.map(({ key, label, href }) => <a key={key} href={href} className={`nav-link secondary-${key}`} aria-current={active === key ? "page" : undefined}>{label}</a>)}
           {!showMobileTabs && <a href="/account" className="nav-link mobile-account-fallback">{accountLabel}</a>}
         </div>

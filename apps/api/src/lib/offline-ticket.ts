@@ -25,7 +25,7 @@ export async function issueOfflineTicket(
   }).where(eq(bookings.id, b.id));
 
   const paxRows = await db.select().from(bookingPassengers).where(eq(bookingPassengers.bookingId, b.id));
-  const [tenantRow] = await db.select({ name: tenants.name, logoUrl: tenants.logoUrl, primaryColor: tenants.primaryColor, supportEmail: tenants.supportEmail })
+  const [tenantRow] = await db.select({ name: tenants.name, companyName: tenants.companyName, logoUrl: tenants.logoUrl, primaryColor: tenants.primaryColor, supportEmail: tenants.supportEmail })
     .from(tenants).where(eq(tenants.id, b.tenantId)).limit(1);
   const departureTime = flightData.departureTime ?? b.departureDate.toISOString();
   const eticketKey = await storeETicket(env.DOCUMENTS_R2, b.id, renderETicketHtml({
@@ -36,7 +36,7 @@ export async function issueOfflineTicket(
     baggage: flightData.baggage ?? { cabin: "", checked: "" }, supplier: b.supplier,
     passengers: paxRows.map((p, i) => ({ name: `${p.firstName} ${p.lastName}`, type: p.passengerType, ticketNumber: ticketNumbers[i] })),
     totalAmount: Number(b.totalAmount), currency: b.currency,
-    brandName: tenantRow?.name ?? "BILADI LINKS LLC", brandLogo: tenantRow?.logoUrl ?? undefined,
+    brandName: tenantRow?.companyName || tenantRow?.name || "BILADI LINKS Company", brandLogo: tenantRow?.logoUrl ?? undefined,
     primaryColor: tenantRow?.primaryColor ?? "#101D35", supportEmail: tenantRow?.supportEmail ?? undefined,
   }));
   const by = t.source === "staff" ? "by staff" : "via the Akbar API";

@@ -16,7 +16,7 @@ export default function ReferralCard() {
   useEffect(() => { apiCall<Referral>("/api/profile/wallet/referral").then(setR).catch(() => {}); }, []);
   if (!r) return null;
 
-  const text = `BILADI BOOKING-ൽ വിമാന ടിക്കറ്റ് ബുക്ക് ചെയ്യൂ ✈️ എന്റെ ലിങ്ക് വഴി ചേർന്നാൽ നിങ്ങളുടെ ആദ്യ ബുക്കിംഗിൽ ₹${r.reward} ലഭിക്കും.\nBook flights on BILADI BOOKING — join with my link and get ₹${r.reward} on your first booking: ${r.link}`;
+  const text = `Book flights on BILADI BOOKING — join with my link and get ₹${r.reward} on your first booking: ${r.link}`;
   const copy = async () => { try { await navigator.clipboard.writeText(r.link); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch {} };
 
   return (
@@ -46,9 +46,9 @@ export default function ReferralCard() {
 }
 
 function Stat({ n, label }: { n: number; label: string }) {
-  return <div style={{ background: "#f8fafc", borderRadius: 10, padding: "8px 10px" }}><b style={{ display: "block", fontSize: 18, color: "#0f172a" }}>{n}</b>{label}</div>;
+  return <div style={{ background: "#f8fafc", borderRadius: 10, padding: "8px 10px" }}><b style={{ display: "block", fontSize: 18, color: "#101D35" }}>{n}</b>{label}</div>;
 }
 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid #e2e8f0", borderRadius: 16, padding: 16, marginTop: 12 };
 const btn: React.CSSProperties = { display: "inline-block", background: "#101D35", color: "#fff", borderRadius: 10, padding: "10px 14px", fontWeight: 800, fontSize: 14, textDecoration: "none", border: 0, cursor: "pointer" };
-const btn2: React.CSSProperties = { ...btn, background: "#fff", color: "#0f172a", border: "1.5px solid #e2e8f0" };
+const btn2: React.CSSProperties = { ...btn, background: "#fff", color: "#101D35", border: "1.5px solid #e2e8f0" };
