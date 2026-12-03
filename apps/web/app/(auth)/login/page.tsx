@@ -301,34 +301,75 @@ function ClassicLogin() {
 
 /* Desktop form reused independently */
 function DesktopLoginForm() {
+  const [mode, setMode] = useState<"password" | "code">("password");
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
+  const [code, setCode] = useState("");
+  const [name, setName] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const [needName, setNeedName] = useState(false);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const api = process.env.NEXT_PUBLIC_API_URL;
+
+  function signedIn(token: string, expiresIn?: number) {
+    document.cookie = `biladi_token=${token}; Path=/; SameSite=Lax; Secure; Max-Age=${expiresIn && expiresIn > 0 ? expiresIn : 86400}`;
+    window.location.assign(afterLoginPath());
+  }
+
+  async function call(path: string, body: unknown) {
+    const res = await fetch(`${api}${path}`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { res, data };
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password: pass }),
-      });
-      if (res.ok) {
-        const { token } = (await res.json()) as { token: string };
-        document.cookie = `biladi_token=${token}; Path=/; SameSite=Lax; Secure; Max-Age=86400`;
-        window.location.assign(afterLoginPath());
+      if (mode === "password") {
+        const { res, data } = await call("/api/auth/login", { email, password: pass });
+        if (res.ok) return signedIn(String(data.token), Number(data.expiresIn));
+        setError(String(data.error ?? "Login failed"));
+      } else if (!codeSent) {
+        await sendCode();
       } else {
-        const data = (await res.json()) as { error?: string };
-        setError(data.error ?? "Login failed");
+        const { res, data } = await call("/api/auth/customer/email-otp/verify", { email, code: code.trim(), ...(name.trim() ? { name } : {}) });
+        if (res.ok) return signedIn(String(data.token), Number(data.expiresIn));
+        if (data.needName) setNeedName(true);
+        setError(String(data.error ?? "Sign-in failed"));
       }
     } catch {
       setError("Connection error. Please try again.");
     }
     setLoading(false);
+  }
+
+  async function sendCode() {
+    setError("");
+    setNotice("");
+    const { res, data } = await call("/api/auth/customer/email-otp/request", { email });
+    if (res.ok) {
+      setCodeSent(true);
+      setNeedName(Boolean(data.needName));
+      setNotice(`We emailed a 6-digit code to ${email.trim()}. It is valid for 10 minutes.`);
+    } else {
+      setError(String(data.error ?? "We couldn't send the code."));
+    }
+  }
+
+  function switchMode(next: "password" | "code") {
+    setMode(next);
+    setError("");
+    setNotice("");
+    setCodeSent(false);
+    setCode("");
   }
 
   return (
@@ -338,17 +379,45 @@ function DesktopLoginForm() {
           {error}
         </div>
       )}
+      {notice && !error && (
+        <div style={{ background: "#ECFDF5", color: "#065F46", padding: "10px 14px", borderRadius: 6, fontSize: 13 }}>
+          {notice}
+        </div>
+      )}
       <label className="login-field">Email address
-        <input type="email" name="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input type="email" name="email" autoComplete="email" value={email} readOnly={mode === "code" && codeSent}
+          onChange={(e) => setEmail(e.target.value)} required />
       </label>
-      <label className="login-field">Password
-        <PasswordInput value={pass} onChange={setPass} autoComplete="current-password" />
-      </label>
+      {mode === "password" ? (
+        <>
+          <label className="login-field">Password
+            <PasswordInput value={pass} onChange={setPass} autoComplete="current-password" />
+          </label>
       <a href={`/forgot-password${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`} style={{ alignSelf: "flex-end", marginTop: -6, fontSize: 13, color: "#101D35", fontWeight: 600 }}>Forgot password?</a>
-      <button
-        type="submit" disabled={loading} className="login-submit"
-      >
-        {loading ? "Signing in…" : "Sign In"}
+        </>
+      ) : codeSent ? (
+        <>
+          <label className="login-field">6-digit code
+            <input type="text" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6}
+              value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} required autoFocus />
+          </label>
+          {needName && (
+            <label className="login-field">Your name
+              <input type="text" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
+            </label>
+          )}
+          <button type="button" onClick={() => { setLoading(true); sendCode().catch(() => setError("Connection error. Please try again.")).finally(() => setLoading(false)); }}
+            disabled={loading} style={{ alignSelf: "flex-end", marginTop: -6, fontSize: 13, color: "#101D35", fontWeight: 600, background: "none", border: 0, cursor: "pointer", padding: 0 }}>
+            Send a new code
+          </button>
+        </>
+      ) : null}
+      <button type="submit" disabled={loading} className="login-submit">
+        {loading ? "Please wait…" : mode === "password" ? "Sign In" : codeSent ? "Verify and sign in" : "Email me a code"}
+      </button>
+      <button type="button" onClick={() => switchMode(mode === "password" ? "code" : "password")}
+        style={{ background: "none", border: 0, color: "#101D35", fontWeight: 600, fontSize: 14, cursor: "pointer", textDecoration: "underline" }}>
+        {mode === "password" ? "Sign in with a code sent to my email" : "Sign in with my password instead"}
       </button>
     </form>
   );

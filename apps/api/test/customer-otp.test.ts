@@ -142,3 +142,99 @@ test("normalizePhone accepts Saudi local formats", () => {
   assert.equal(normalizePhone("966579340556"), "+966579340556");
   assert.equal(normalizePhone("+966 57 934 0556"), "+966579340556");
 });
+
+// ── Email codes (Resend) ─────────────────────────────────────────────────────────────────────────
+async function withResend(fn: (mails: any[]) => Promise<void>) {
+  const real = globalThis.fetch;
+  const mails: any[] = [];
+  globalThis.fetch = (async (url: string, init: any) => {
+    if (String(url).includes("api.resend.com")) { mails.push(JSON.parse(init.body)); return new Response(JSON.stringify({ id: "m" }), { status: 200 }); }
+    return real(url, init);
+  }) as any;
+  env.RESEND_API_KEY = "re_test";
+  env.TENANT_CACHE_KV = memoryKv();
+  try { await fn(mails); } finally { globalThis.fetch = real; }
+}
+const mailCode = (m: any) => /(\d{6}) is your BILADI BOOKING login code/.exec(m.subject)![1];
+
+test("email code: new customer gets a code by Resend, needs a name, then is signed in", async () => {
+  await withResend(async (mails) => {
+    let r = await post("/customer/email-otp/request", { email: "New.Person@Example.com" });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json() as any).needName, true);
+    assert.equal(mails.length, 1);
+    assert.deepEqual(mails[0].to, ["new.person@example.com"]);
+    const code = mailCode(mails[0]);
+    assert.ok(mails[0].html.includes(code));
+    assert.ok(![...env.SESSIONS_KV.store.values()].some((v: string) => v.includes(code)), "code is stored hashed only");
+
+    r = await post("/customer/email-otp/verify", { email: "new.person@example.com", code });
+    assert.equal(r.status, 400);
+    r = await post("/customer/email-otp/verify", { email: "new.person@example.com", code, name: "New Person" });
+    assert.equal(r.status, 201);
+    const body = await r.json() as any;
+    assert.ok(body.token);
+    assert.equal(body.customer.email, "new.person@example.com");
+    r = await post("/customer/email-otp/verify", { email: "new.person@example.com", code, name: "New Person" });
+    assert.equal(r.status, 401, "a code works once");
+  });
+});
+
+test("email code: existing customer signs in; wrong codes are counted; resend is throttled", async () => {
+  await withResend(async (mails) => {
+    let r = await post("/customer/email-otp/request", { email: "old@example.com" });
+    assert.equal(r.status, 200);
+    r = await post("/customer/email-otp/request", { email: "old@example.com" });
+    assert.equal(r.status, 429);
+    const code = mailCode(mails[0]);
+    const wrong = code === "000000" ? "111111" : "000000";
+    r = await post("/customer/email-otp/verify", { email: "old@example.com", code: wrong });
+    assert.equal(r.status, 401);
+    assert.match((await r.json() as any).error, new RegExp(`${OTP_MAX_TRIES - 1} tries left`));
+    r = await post("/customer/email-otp/verify", { email: "old@example.com", code });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json() as any).created, false);
+  });
+});
+
+test("email code: business accounts can't use the customer route; staff sign in with /login { email, otp }", async () => {
+  await withResend(async (mails) => {
+    let r = await post("/customer/email-otp/request", { email: "agent@example.com" });
+    assert.equal(r.status, 409);
+    assert.equal(mails.length, 0);
+
+    r = await post("/email-otp/request", { email: "nobody@example.com" });
+    assert.equal(r.status, 200, "same answer for unknown emails");
+    assert.equal(mails.length, 0);
+
+    r = await post("/email-otp/request", { email: "Agent@Example.com" });
+    assert.equal(r.status, 200);
+    assert.equal(mails.length, 1);
+    r = await post("/login", { email: "agent@example.com", otp: "12345x" });
+    assert.equal(r.status, 401);
+    r = await post("/login", { email: "agent@example.com", otp: mailCode(mails[0]) });
+    assert.equal(r.status, 200);
+    const body = await r.json() as any;
+    assert.equal(body.role, "AGENT_ADMIN");
+    assert.ok(body.token);
+  });
+});
+
+test("email code: without RESEND_API_KEY the request fails clearly and stores no code", async () => {
+  env.TENANT_CACHE_KV = memoryKv();
+  const r = await post("/customer/email-otp/request", { email: "old@example.com" }, "2.2.2.2");
+  assert.equal(r.status, 503);
+  assert.equal(env.SESSIONS_KV.store.size, 0);
+});
+
+test("email code: the platform admin email gets a SUPER_ADMIN account on first code sign-in", async () => {
+  await withResend(async (mails) => {
+    env.PLATFORM_ADMIN_EMAIL = "Owner@Biladi.test";
+    let r = await post("/email-otp/request", { email: "owner@biladi.test" });
+    assert.equal(r.status, 200);
+    assert.equal(mails.length, 1);
+    r = await post("/login", { email: "owner@biladi.test", otp: mailCode(mails[0]) });
+    assert.equal(r.status, 200);
+    assert.equal((await r.json() as any).role, "SUPER_ADMIN");
+  });
+});

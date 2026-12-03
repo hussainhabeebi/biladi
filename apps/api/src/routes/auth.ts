@@ -10,7 +10,7 @@ import { users, userSessions } from "@biladibooking/db/schema";
 import { eq, and, sql, inArray } from "drizzle-orm";
 import type { Env, Variables } from "../types.js";
 import { socialAuthRoutes } from "./social-auth.js";
-import { checkOtp, normalizePhone, phoneVariants, requestOtp } from "../lib/customer-otp.js";
+import { checkEmailOtp, checkOtp, normalizeEmail, normalizePhone, phoneVariants, requestEmailOtp, requestOtp } from "../lib/customer-otp.js";
 import { recordEntry } from "../lib/site-entries.js";
 
 export const authRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
@@ -228,6 +228,107 @@ authRoutes.post("/customer/otp/verify", zValidator("json", z.object({
   return c.json({ ...session, created, customer: { name: user.name || name || null, phone: check.phone, email: user.email ?? null } }, created ? 201 : 200);
 });
 
+// ── Sign in with a code sent by email (Resend) ──────────────────────────────────────────────────
+// POST /api/auth/customer/email-otp/request  { email }               → { ok, resendAfter, expiresIn }
+// POST /api/auth/customer/email-otp/verify   { email, code, name? }  → { token, expiresIn (30 days), customer, created }
+// POST /api/auth/email-otp/request           { email }               → { ok }  staff / agents: then POST /login { email, otp }
+function emailCodeSender(env: Env, db: Variables["db"], tenantId: string) {
+  return async (email: string, code: string) => {
+    const r = await sendMail(env, db, tenantId, {
+      to: email, category: "auth",
+      subject: `${code} is your BILADI BOOKING login code`,
+      html: emailLayout({
+        title: "Your login code",
+        preheader: `${code} is your login code. Valid for 10 minutes.`,
+        body: `<p>Use this code to sign in to BILADI BOOKING:</p>
+<p style="font-size:32px;font-weight:700;letter-spacing:8px;color:#101D35;margin:18px 0">${code}</p>
+<p>The code is valid for 10 minutes. Do not share it with anyone.</p>`,
+        footerNote: "If you didn't ask for this code, you can ignore this email.",
+      }),
+      text: `${code} is your BILADI BOOKING login code. Valid for 10 minutes. Do not share it with anyone.`,
+    });
+    return { ok: r.ok, error: r.error };
+  };
+}
+
+authRoutes.post("/customer/email-otp/request", zValidator("json", z.object({ email: z.string().trim().min(3).max(254) })), async (c) => {
+  const db = c.get("db");
+  const tenantId = c.get("tenantId");
+  const email = normalizeEmail(c.req.valid("json").email);
+  if (!email) return c.json({ error: "Enter a valid email address." }, 400);
+  const [existing] = await db.select({ role: users.role }).from(users)
+    .where(and(eq(sql`lower(${users.email})`, email), eq(users.tenantId, tenantId))).limit(1);
+  if (existing && existing.role !== "CUSTOMER") {
+    return c.json({ error: "This email belongs to a business account. Please sign in through the agent portal." }, 409);
+  }
+  const r = await requestEmailOtp(c.env, tenantId, email, c.req.header("cf-connecting-ip") ?? "", emailCodeSender(c.env, db, tenantId));
+  if (!r.ok) return c.json({ error: r.error, ...(r.retryAfter ? { retryAfter: r.retryAfter } : {}) }, r.status);
+  return c.json({ ...r, needName: !existing });
+});
+
+authRoutes.post("/customer/email-otp/verify", zValidator("json", z.object({
+  email: z.string().trim().min(3).max(254),
+  code:  z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  name:  z.string().trim().max(100).optional(),
+})), async (c) => {
+  const body = c.req.valid("json");
+  const db = c.get("db");
+  const tenantId = c.get("tenantId");
+  const name = (body.name ?? "").replace(/\s+/g, " ").trim();
+  const email = normalizeEmail(body.email);
+  if (!email) return c.json({ error: "Enter a valid email address." }, 400);
+  const findUser = () => db.select().from(users)
+    .where(and(eq(sql`lower(${users.email})`, email), eq(users.tenantId, tenantId))).limit(1);
+  const [existing] = await findUser();
+  if (!existing && name.length < 2) return c.json({ error: "Please enter your name.", needName: true }, 400);
+
+  const check = await checkEmailOtp(c.env, tenantId, email, body.code);
+  if (!check.ok) return c.json({ error: check.error }, 401);
+  let user = existing;
+  let created = false;
+  if (user && user.role !== "CUSTOMER") {
+    return c.json({ error: "This email belongs to a business account. Please sign in through the agent portal." }, 409);
+  }
+  if (user && !user.isActive) return c.json({ error: "This account is not active. Please contact us." }, 403);
+  if (!user) {
+    [user] = await db.insert(users).values({
+      tenantId, name, email, role: "CUSTOMER", isActive: true, emailVerified: true, phoneVerified: false,
+    }).onConflictDoNothing().returning();
+    if (!user) [user] = await findUser();
+    if (!user) return c.json({ error: "Couldn't create your account. Please try again." }, 500);
+    created = true;
+    const welcome = emailCustomerWelcome(c.env, db, tenantId, { id: user.id, email, name }).catch(() => {});
+    try { c.executionCtx.waitUntil(welcome); } catch { /* no execution context (tests) */ }
+  } else {
+    await db.update(users).set({ emailVerified: true, ...(!user.name && name.length >= 2 ? { name } : {}), updatedAt: new Date() })
+      .where(eq(users.id, user.id)).catch(() => {});
+  }
+  const session = await issueCustomerToken(c.env, db, user.id, tenantId, CUSTOMER_SESSION_DAYS_OTP);
+  return c.json({ ...session, created, customer: { name: user.name || name || null, email, phone: user.phone ?? null } }, created ? 201 : 200);
+});
+
+// Staff / agents: a code is emailed only to an active account with this email. The answer is the same
+// either way, so this can't be used to find out which emails have accounts.
+authRoutes.post("/email-otp/request", zValidator("json", z.object({ email: z.string().trim().min(3).max(254) })), async (c) => {
+  const db = c.get("db");
+  const tenantId = c.get("tenantId");
+  const email = normalizeEmail(c.req.valid("json").email);
+  if (!email) return c.json({ error: "Enter a valid email address." }, 400);
+  let [user] = await db.select({ id: users.id, isActive: users.isActive }).from(users)
+    .where(and(eq(sql`lower(${users.email})`, email), eq(users.tenantId, tenantId))).limit(1);
+  // First sign-in of the platform admin (PLATFORM_ADMIN_EMAIL): create the account. Only that inbox gets the code.
+  const platformAdmin = (c.env.PLATFORM_ADMIN_EMAIL ?? "").trim().toLowerCase();
+  if (!user && platformAdmin && email === platformAdmin) {
+    [user] = await db.insert(users).values({
+      tenantId, email, name: "BILADI BOOKING Admin", role: "SUPER_ADMIN", isActive: true, emailVerified: false,
+    }).onConflictDoNothing().returning({ id: users.id, isActive: users.isActive });
+  }
+  if (!user || !user.isActive) return c.json({ ok: true, resendAfter: 30, expiresIn: 600 });
+  const r = await requestEmailOtp(c.env, tenantId, email, c.req.header("cf-connecting-ip") ?? "", emailCodeSender(c.env, db, tenantId));
+  if (!r.ok) return c.json({ error: r.error, ...(r.retryAfter ? { retryAfter: r.retryAfter } : {}) }, r.status);
+  return c.json(r);
+});
+
 authRoutes.post("/login", zValidator("json", loginSchema), async (c) => {
   const body     = c.req.valid("json");
   const db       = c.get("db");
@@ -247,6 +348,11 @@ authRoutes.post("/login", zValidator("json", loginSchema), async (c) => {
   if (body.password && user.passwordHash) {
     const valid = await verifyPassword(body.password, user.passwordHash);
     if (!valid) throw new HTTPException(401, { message: "Invalid credentials" });
+  } else if (body.otp && body.email) {
+    // A code sent by email (POST /email-otp/request or /customer/email-otp/request).
+    const check = await checkEmailOtp(c.env, tenantId, body.email, body.otp);
+    if (!check.ok) throw new HTTPException(401, { message: check.error });
+    if (!user.emailVerified) await db.update(users).set({ emailVerified: true }).where(eq(users.id, user.id)).catch(() => {});
   } else if (body.otp) {
     const otpKey = `otp:${tenantId}:${user.id}`;
     const stored = await c.env.SESSIONS_KV.get(otpKey);
