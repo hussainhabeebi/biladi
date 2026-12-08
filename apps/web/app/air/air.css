@@ -32,3 +32,8 @@
   .air-times b { font-size:18px; }
 }
 .air-phone .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+/* LiteAPI's payment form adds a plain "Pay" button: give it the brand button look. (Card fields and Google Pay are Stripe iframes.) */
+.air-pay button { display:inline-flex; align-items:center; justify-content:center; min-height:50px; width:100%; margin-top:14px; padding:0 28px; border:0; border-radius:12px; background:#101D35; color:#fff; font:inherit; font-size:16px; font-weight:750; cursor:pointer; }
+.air-pay button:hover { background:#1b2c4d; }
+.air-pay button:disabled { opacity:.6; cursor:wait; }
+.air-pay button:focus-visible { outline:3px solid #D5AD57; outline-offset:3px; }
