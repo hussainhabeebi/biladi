@@ -147,6 +147,7 @@ export default async function SupplierLogsPage({
           <option value="TRIPJACK">TripJack</option>
           <option value="AKBAR">Akbar Travels</option>
           <option value="POOMAS">Poomas</option>
+          <option value="LITEAPI">LiteAPI (hotels)</option>
           <option value="MANUAL">Manual fares</option>
         </select>
         <select name="scope" defaultValue={sp.scope ?? ""} style={sel}>
