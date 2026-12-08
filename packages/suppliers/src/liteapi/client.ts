@@ -56,7 +56,7 @@ export class LiteApiClient {
     if (!opts.apiKey) throw new LiteApiError("NOT_CONFIGURED", null, "LiteAPI key is not configured");
     this.apiKey = opts.apiKey;
     this.recorder = opts.recorder;
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.fetchImpl = opts.fetchImpl ?? ((input, init) => fetch(input, init));   // unbound: Workers reject fetch called as a method
     this.dataBase = (opts.dataBase ?? LITEAPI_DATA_BASE).replace(/\/$/, "");
     this.bookBase = (opts.bookBase ?? LITEAPI_BOOK_BASE).replace(/\/$/, "");
   }
