@@ -5,6 +5,9 @@ import SearchWidget from "./SearchWidget";
 import ServiceIcon from "./ServiceIcon";
 import EnquiryForm from "../services/EnquiryForm";
 import "../services/services.css";
+import StaySearchForm from "../stays/StaySearchForm";
+import "../stays/stays.css";
+import { fetchStayConfig } from "../lib/stays";
 import type { ServiceKey } from "../lib/services";
 import { useT } from "./LangProvider";
 import { dirOf } from "../lib/i18n";
@@ -27,6 +30,9 @@ export default function HomeHero() {
   const dir = dirOf(lang);
   const [active, setActive] = useState<ServiceKey>("FLIGHT");
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Hotels / Umrah tabs: live LiteAPI search when Admin has it on; otherwise the quote form.
+  const [staysOn, setStaysOn] = useState(false);
+  useEffect(() => { void fetchStayConfig().then((c) => setStaysOn(Boolean(c?.enabled))); }, []);
 
   // /?tab=umrah opens that tab (links from WhatsApp, ads and the AI CRM).
   useEffect(() => {
@@ -78,7 +84,10 @@ export default function HomeHero() {
       <section id="flight-search" className="bh-card-wrap" aria-label={t("hero.cardAria")} lang={lang} dir={dir}>
         <div className="bh-card" role="tabpanel" id="bh-panel" aria-labelledby={`bh-tab-${current.slug}`}>
           {/* The flight search is not translated yet: it keeps English left-to-right inside Arabic pages. */}
-          {active === "FLIGHT" ? <div lang="en" dir="ltr"><SearchWidget /></div> : <EnquiryForm key={active} initial={active} compact />}
+          {active === "FLIGHT" ? <div lang="en" dir="ltr"><SearchWidget /></div>
+            : staysOn && (active === "HOTEL" || active === "UMRAH_HOTEL")
+              ? <div lang="en" dir="ltr"><StaySearchForm key={active} umrah={active === "UMRAH_HOTEL"} initialCity={active === "UMRAH_HOTEL" ? "Makkah" : "Dubai"} initialCc={active === "UMRAH_HOTEL" ? "SA" : "AE"} /></div>
+              : <EnquiryForm key={active} initial={active} compact />}
         </div>
       </section>
     </>

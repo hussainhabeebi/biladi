@@ -64,6 +64,7 @@ export const supplierNameEnum = pgEnum("supplier_name", [
   "AKBAR",
   "POOMAS",
   "MANUAL",
+  "LITEAPI",   // hotels (Nuitée / LiteAPI) — text column, no migration needed
 ]);
 
 export const paymentGatewayEnum = pgEnum("payment_gateway", [

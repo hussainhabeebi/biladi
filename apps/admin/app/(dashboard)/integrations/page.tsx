@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { API, apiHeaders } from "@/lib/api";
 import { HotelCitySync } from "./HotelCitySync";
 import { AkbarIntegration } from "./AkbarIntegration";
+import { LiteApiIntegration } from "./LiteApiIntegration";
 
 type Env = "UAT" | "PRODUCTION";
 
@@ -124,6 +125,9 @@ export default function IntegrationsPage() {
       <p style={{ color: "#64748b", fontSize: 14, marginBottom: 28 }}>
         Configure external API suppliers: TripJack (flights, insurance + cabs), Akbar Travels (flights), Duffel (flights), and Google Flights SERP. Admin → Suppliers shows which sources customer search is using.
       </p>
+
+      {/* ── LiteAPI (hotels) ──────────────────────────────────────── */}
+      <LiteApiIntegration />
 
       {/* ── SERP ──────────────────────────────────────────────────── */}
       <Section color="#ea4335" title="Google Flights SERP" badge="serpapi.com · indicative only">
