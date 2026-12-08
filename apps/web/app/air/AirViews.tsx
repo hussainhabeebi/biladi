@@ -327,6 +327,7 @@ export function AirBooking({ reference }: { reference: string }) {
   const [b, setB] = useState<AirBookingView | null>(null);
   const [error, setError] = useState("");
   const tries = useRef(0);
+  const [gaveUp, setGaveUp] = useState(false);
 
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
@@ -342,9 +343,10 @@ export function AirBooking({ reference }: { reference: string }) {
         }
         if (!alive) return;
         setB(r.booking);
-        if ((r.booking.status === "BOOKING" || r.booking.status === "PENDING_CHECK" || (r.booking.status === "CONFIRMED" && !r.booking.pnrs.length)) && tries.current++ < 12) {
-          timer = setTimeout(load, 10_000);
-        }
+        // Airline confirmation is asynchronous: check every 15 s for 10 minutes, then the customer can reload.
+        if ((r.booking.status === "BOOKING" || r.booking.status === "PENDING_CHECK" || (r.booking.status === "CONFIRMED" && !r.booking.pnrs.length)) && tries.current++ < 40) {
+          timer = setTimeout(load, 15_000);
+        } else setGaveUp(r.booking.status === "BOOKING" || r.booking.status === "PENDING_CHECK");
       } catch (e: any) { if (alive) setError(e.message); }
     }
     void load();
@@ -361,7 +363,8 @@ export function AirBooking({ reference }: { reference: string }) {
       <div className={`stay-done-mark${ok ? "" : " pending"}`} aria-hidden="true">{ok ? "✓" : waiting ? "…" : "!"}</div>
       <h1>{title}</h1>
       {b.sandbox && <p className="stay-sandbox">Test booking (sandbox): no real ticket was issued and no money was taken.</p>}
-      {waiting && <p role="status">The airline is confirming your seats. This page updates by itself.</p>}
+      {waiting && !gaveUp && <p role="status">The airline is confirming your seats. This can take a few minutes; this page updates by itself.</p>}
+      {waiting && gaveUp && <p role="status">The airline has not confirmed yet. Your payment is safe and our team is checking it. We will email you, or open this page again later. Questions: <a href={BUSINESS.whatsappHref} target="_blank" rel="noopener">WhatsApp</a> with reference {b.reference}.</p>}
       {b.status === "PAYMENT_PENDING" && <p>The payment was not finished, so nothing was booked. Please <a href="/#flight-search">search again</a> or contact us.</p>}
       {b.status === "FAILED" && <p>If your card was charged, the hold is released automatically within a few business days. Please contact us on <a href={BUSINESS.whatsappHref} target="_blank" rel="noopener">WhatsApp</a> with reference {b.reference}.</p>}
       <div className="stay-done-card">

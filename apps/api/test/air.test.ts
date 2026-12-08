@@ -226,3 +226,27 @@ test("book timeout keeps BOOKING; the booking page asks LiteAPI again (same preb
   assert.equal(g.booking.status, "CONFIRMED");
   assert.equal(g.booking.liteapiBookingId, "bk-9");
 });
+
+test("CREATED booking (never reached the airline) is sent again after a minute; PENDING_CONFIRMATION is only checked", async () => {
+  await configure("sand_k");
+  const pb = await (await verifyAndPrebook()).json() as any;
+  responder = (url) => (url.endsWith("/flights/bookings") ? { json: { data: [{ booking: { bookingId: "bk-c", bookingRef: "FH-C", status: "CREATED" } }] } } : { json: {} });
+  const b = await (await call("POST", "/air/book", { reference: pb.reference, key: pb.accessKey })).json() as any;
+  assert.equal(b.booking.status, "PENDING_CHECK");
+  assert.equal(b.booking.liteapiStatus, "CREATED");
+  const k = [...env.TENANT_CACHE_KV.store.keys()].find((x: string) => x.startsWith("air_booking:"))!;
+  const age = () => { const r = JSON.parse(env.TENANT_CACHE_KV.store.get(k)); r.updatedAt = r.lastBookAttemptAt = "2000-01-01T00:00:00Z"; env.TENANT_CACHE_KV.store.set(k, JSON.stringify(r)); };
+  age();
+  responder = (url) => (url.endsWith("/flights/bookings") ? { json: { data: [{ booking: { bookingId: "bk-c", status: "PENDING_CONFIRMATION" } }] } } : { json: {} });
+  calls.length = 0;
+  let g = await (await call("GET", `/air/bookings/${pb.reference}?key=${pb.accessKey}`)).json() as any;
+  assert.ok(calls.some((x) => x.url.endsWith("/flights/bookings") && x.method === "POST"), "re-sent");
+  assert.equal(g.booking.liteapiStatus, "PENDING_CONFIRMATION");
+  age();
+  responder = (url) => (/\/flights\/bookings\/bk-c$/.test(url) ? { json: { data: [{ booking: { bookingId: "bk-c", status: "CONFIRMED", airlineLocators: [{ airlineCode: "6E", airlinePnr: "Q1W2E3" }] } }] } } : { json: {} });
+  calls.length = 0;
+  g = await (await call("GET", `/air/bookings/${pb.reference}?key=${pb.accessKey}`)).json() as any;
+  assert.ok(!calls.some((x) => x.method === "POST"), "not re-sent once it reached the airline");
+  assert.equal(g.booking.status, "CONFIRMED");
+  assert.equal(g.booking.pnrs[0].pnr, "Q1W2E3");
+});

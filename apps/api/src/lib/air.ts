@@ -48,6 +48,9 @@ export interface AirRecord {
   reference: string; accessKey: string; tenantId: string; sandbox: boolean; status: AirStatus;
   prebookId: string; transactionId: string | null;
   liteapiBookingId: string | null; liteapiBookingRef: string | null; pnrs: { airline: string; pnr: string }[];
+  liteapiStatus?: string;          // LiteAPI's own status: CREATED, PENDING_CONFIRMATION, CONFIRMED, CANCELLED…
+  bookAttempts?: number;           // POST /flights/bookings calls (a CREATED booking is re-sent, same prebook)
+  lastBookAttemptAt?: string;
   legs: AirLeg[]; fareFamily: string; baggage: AirBaggage; terms: AirTerms; pax: PaxCount;
   price: number; currency: string;
   contact: { firstName: string; lastName: string; email: string; phone: string };

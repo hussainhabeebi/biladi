@@ -6,7 +6,7 @@ import { API, apiHeaders } from "@/lib/api";
 
 interface Leg { origin: string; destination: string; departure: string; arrival: string; stops: number; segments: { flightNumber: string; carrierName: string }[] }
 interface AirBooking {
-  reference: string; sandbox: boolean; status: string; prebookId: string;
+  reference: string; sandbox: boolean; status: string; prebookId: string; liteapiStatus?: string; bookAttempts?: number;
   liteapiBookingId: string | null; liteapiBookingRef: string | null; pnrs: { airline: string; pnr: string }[];
   legs: Leg[]; fareFamily: string; pax: { adults: number; children: number; infants: number };
   price: number; currency: string;
@@ -23,16 +23,26 @@ export default function LiteApiFlightsPage() {
   const [error, setError] = useState("");
   const [showUnpaid, setShowUnpaid] = useState(false);
 
-  useEffect(() => {
-    void (async () => {
-      try {
-        const res = await fetch(`${API}/api/admin/liteapi-flights`, { headers: apiHeaders() });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
-        setRows(data.bookings ?? []);
-      } catch (e: any) { setError(e.message); } finally { setLoading(false); }
-    })();
-  }, []);
+  const [busy, setBusy] = useState("");
+  async function load() {
+    try {
+      const res = await fetch(`${API}/api/admin/liteapi-flights`, { headers: apiHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+      setRows(data.bookings ?? []);
+    } catch (e: any) { setError(e.message); } finally { setLoading(false); }
+  }
+  useEffect(() => { void load(); }, []);
+
+  async function refresh(ref: string) {
+    setBusy(ref); setError("");
+    try {
+      const res = await fetch(`${API}/api/admin/liteapi-flights/${ref}/refresh`, { method: "POST", headers: apiHeaders() });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
+      await load();
+    } catch (e: any) { setError(e.message); } finally { setBusy(""); }
+  }
 
   const shown = rows.filter((r) => showUnpaid || r.status !== "PAYMENT_PENDING");
   return (
@@ -69,8 +79,16 @@ export default function LiteApiFlightsPage() {
               </div>
               <div style={{ color: "#64748b", fontSize: 12, marginTop: 4 }}>
                 LiteAPI ref: {r.liteapiBookingRef ?? "—"} · Airline PNR: {r.pnrs.length ? r.pnrs.map((p) => `${p.airline} ${p.pnr}`).join(", ") : "pending"}
+                {r.liteapiStatus && <> · LiteAPI status: {r.liteapiStatus}</>}
+                {r.bookAttempts ? <> · booking attempts: {r.bookAttempts}</> : null}
                 {r.error && <> · Error: {r.error}</>}
               </div>
+              {["BOOKING", "PENDING_CHECK", "CONFIRMED"].includes(r.status) && (
+                <button onClick={() => void refresh(r.reference)} disabled={busy === r.reference}
+                  style={{ marginTop: 10, background: "transparent", color: "#D5AD57", border: "1px solid #D5AD57", borderRadius: 8, padding: "6px 14px", cursor: "pointer", fontSize: 13 }}>
+                  {busy === r.reference ? "Checking…" : "Check status with LiteAPI"}
+                </button>
+              )}
             </div>
           ))}
         </div>

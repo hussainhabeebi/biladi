@@ -232,17 +232,51 @@ const statusFrom = (liteapiStatus: string, current: AirStatus): AirStatus =>
       : liteapiStatus === "FAILED" ? "FAILED"
         : current === "CONFIRMED" ? current : "PENDING_CHECK";
 
+export const MAX_BOOK_ATTEMPTS = 4;
+const RETRY_AFTER_MS = 60_000;
+
+/** POST /flights/bookings (idempotent per prebook: a repeat returns / retries the same booking). */
 async function issue(c: any, record: AirRecord, s: Awaited<ReturnType<typeof loadStaySettings>>) {
+  record.bookAttempts = (record.bookAttempts ?? 0) + 1;
+  record.lastBookAttemptAt = new Date().toISOString();
   const sink: LiteApiExchange[] = [];
-  const raw = await loggedStay(c, "flights/bookings", { reference: record.reference, sandbox: record.sandbox }, sink,
+  const raw = await loggedStay(c, "flights/bookings", { reference: record.reference, sandbox: record.sandbox, attempt: record.bookAttempts }, sink,
     () => stayClient(s, sink).flightBook({ prebookId: record.prebookId, transactionId: record.transactionId!, clientReference: record.reference }),
-    (r) => ({ bookingId: r.data?.[0]?.booking?.bookingId, status: r.data?.[0]?.booking?.status }));
-  const bk = normalizeFlightBooking(raw);
-  Object.assign(record, {
-    status: statusFrom(bk.status, record.status), liteapiBookingId: bk.bookingId, liteapiBookingRef: bk.bookingRef ?? record.liteapiBookingRef,
-    pnrs: bk.pnrs.length ? bk.pnrs : record.pnrs,
-  });
+    (r) => ({ bookingId: r.data?.[0]?.booking?.bookingId, status: r.data?.[0]?.booking?.status, message: r.data?.[0]?.message }));
+  applyBooking(record, normalizeFlightBooking(raw));
   delete record.error;
+  await saveAir(c.env, record);
+}
+
+function applyBooking(record: AirRecord, bk: ReturnType<typeof normalizeFlightBooking>) {
+  record.liteapiStatus = bk.status;
+  record.status = statusFrom(bk.status, record.status);
+  record.liteapiBookingId = bk.bookingId;
+  record.liteapiBookingRef = bk.bookingRef ?? record.liteapiBookingRef;
+  if (bk.pnrs.length) record.pnrs = bk.pnrs;
+}
+
+/**
+ * Brings a booking up to date with LiteAPI:
+ *  - CREATED (never reached the airline, e.g. a payment hiccup) or no booking id yet → send the
+ *    booking again (same prebook; at most MAX_BOOK_ATTEMPTS, one per minute)
+ *  - otherwise → GET /flights/bookings/{id} (PENDING_CONFIRMATION can take a while)
+ */
+export async function refreshAir(c: any, record: AirRecord, s: Awaited<ReturnType<typeof loadStaySettings>>) {
+  if (!s.apiKey || !["CONFIRMED", "PENDING_CHECK", "BOOKING"].includes(record.status)) return;
+  const resend = (!record.liteapiBookingId || record.liteapiStatus === "CREATED") && record.transactionId
+    && (record.bookAttempts ?? 1) < MAX_BOOK_ATTEMPTS
+    && Date.now() - Date.parse(record.lastBookAttemptAt ?? record.updatedAt) > RETRY_AFTER_MS;
+  if (resend) {
+    try { await issue(c, record, s); }
+    catch (err: any) { record.error = String(err?.message ?? err).slice(0, 300); await saveAir(c.env, record); }
+    return;
+  }
+  if (!record.liteapiBookingId) return;
+  const sink: LiteApiExchange[] = [];
+  const raw = await loggedStay(c, "flights/bookings (detail)", { reference: record.reference }, sink, () => stayClient(s, sink).flightBooking(record.liteapiBookingId!),
+    (r) => ({ status: r.data?.[0]?.booking?.status, paymentStatus: r.data?.[0]?.booking?.paymentStatus }));
+  applyBooking(record, normalizeFlightBooking(raw));
   await saveAir(c.env, record);
 }
 
@@ -281,22 +315,7 @@ airRoutes.get("/bookings/:ref", async (c) => {
   const record = await loadAir(c.env, tenantId, c.req.param("ref"));
   if (!record || record.accessKey !== c.req.query("key")) return c.json({ error: "Booking not found" }, 404);
   const s = await loadStaySettings(c.env, tenantId);
-  const stale = Date.now() - Date.parse(record.updatedAt) > 20_000;
-  if (s.apiKey && stale) {
-    try {
-      if (record.liteapiBookingId && ["CONFIRMED", "PENDING_CHECK", "BOOKING"].includes(record.status)) {
-        const sink: LiteApiExchange[] = [];
-        const raw = await loggedStay(c, "flights/bookings (detail)", { reference: record.reference }, sink, () => stayClient(s, sink).flightBooking(record.liteapiBookingId!),
-          (r) => ({ status: r.data?.[0]?.booking?.status }));
-        const bk = normalizeFlightBooking(raw);
-        record.status = statusFrom(bk.status, record.status);
-        record.liteapiBookingRef = bk.bookingRef ?? record.liteapiBookingRef;
-        if (bk.pnrs.length) record.pnrs = bk.pnrs;
-        await saveAir(c.env, record);
-      } else if (!record.liteapiBookingId && (record.status === "BOOKING" || record.status === "PENDING_CHECK") && record.transactionId) {
-        await issue(c, record, s);  // the first answer was lost: same prebook returns the same booking
-      }
-    } catch { /* show the saved record */ }
-  }
+  const stale = Date.now() - Date.parse(record.updatedAt) > 15_000;
+  if (stale) { try { await refreshAir(c, record, s); } catch { /* show the saved record */ } }
   return c.json({ booking: publicAir(record) });
 });

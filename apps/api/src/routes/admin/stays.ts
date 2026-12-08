@@ -10,7 +10,8 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { type LiteApiExchange } from "@biladibooking/suppliers";
 import type { Env, Variables } from "../../types.js";
-import { adminAir, listAir } from "../../lib/air.js";
+import { adminAir, listAir, loadAir } from "../../lib/air.js";
+import { refreshAir } from "../air.js";
 import { flightCheckoutAllowed } from "../../lib/air.js";
 import { listStays, loadStay, loadStaySettings, loggedStay, saveStay, saveStaySettings, stayClient, stayMode, bookingAllowed } from "../../lib/stays.js";
 
@@ -20,6 +21,15 @@ export const airAdminRoutes = new Hono<{ Bindings: Env; Variables: Variables }>(
 
 // GET /api/admin/liteapi-flights — LiteAPI flight bookings, newest first (staff "bookings" section).
 airAdminRoutes.get("/", async (c) => c.json({ bookings: (await listAir(c.env, c.get("tenantId"), 200)).map(adminAir) }));
+// POST /api/admin/liteapi-flights/:ref/refresh — ask LiteAPI for the latest status now (re-sends a CREATED booking).
+airAdminRoutes.post("/:ref/refresh", async (c) => {
+  const tenantId = c.get("tenantId");
+  const record = await loadAir(c.env, tenantId, c.req.param("ref"));
+  if (!record) return c.json({ error: "Booking not found" }, 404);
+  try { await refreshAir(c, record, await loadStaySettings(c.env, tenantId)); }
+  catch (err: any) { return c.json({ error: `LiteAPI: ${err?.message ?? err}`, booking: adminAir(record) }, 502); }
+  return c.json({ booking: adminAir(record) });
+});
 
 const mask = (v: string) => (v ? `${v.slice(0, 5)}${"•".repeat(8)}${v.slice(-4)}` : "");
 
