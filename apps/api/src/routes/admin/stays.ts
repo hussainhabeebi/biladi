@@ -10,16 +10,22 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { type LiteApiExchange } from "@biladibooking/suppliers";
 import type { Env, Variables } from "../../types.js";
+import { adminAir, listAir } from "../../lib/air.js";
+import { flightCheckoutAllowed } from "../../lib/air.js";
 import { listStays, loadStay, loadStaySettings, loggedStay, saveStay, saveStaySettings, stayClient, stayMode, bookingAllowed } from "../../lib/stays.js";
 
 export const staysAdminRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
 export const staySettingsAdminRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
+export const airAdminRoutes = new Hono<{ Bindings: Env; Variables: Variables }>();
+
+// GET /api/admin/liteapi-flights — LiteAPI flight bookings, newest first (staff "bookings" section).
+airAdminRoutes.get("/", async (c) => c.json({ bookings: (await listAir(c.env, c.get("tenantId"), 200)).map(adminAir) }));
 
 const mask = (v: string) => (v ? `${v.slice(0, 5)}${"•".repeat(8)}${v.slice(-4)}` : "");
 
 staySettingsAdminRoutes.get("/", async (c) => {
   const s = await loadStaySettings(c.env, c.get("tenantId"));
-  return c.json({ ...s, apiKey: mask(s.apiKey), configured: Boolean(s.apiKey), mode: stayMode(s), bookingAllowed: bookingAllowed(s) });
+  return c.json({ ...s, apiKey: mask(s.apiKey), configured: Boolean(s.apiKey), mode: stayMode(s), bookingAllowed: bookingAllowed(s), flightCheckoutAllowed: flightCheckoutAllowed(s) });
 });
 
 staySettingsAdminRoutes.post("/", zValidator("json", z.object({
@@ -28,6 +34,8 @@ staySettingsAdminRoutes.post("/", zValidator("json", z.object({
   profitPerBooking: z.number().min(0).max(5000),
   currency:         z.string().length(3).toUpperCase(),
   nationality:      z.string().length(2).toUpperCase(),
+  flightsEnabled:      z.boolean().optional(),
+  flightMarkupPercent: z.number().min(0).max(30).optional(),
 })), async (c) => {
   const b = c.req.valid("json");
   if (b.apiKey && !/^(sand|prod)_/i.test(b.apiKey)) return c.json({ error: "That doesn't look like a LiteAPI key (it should start with sand_ or prod_)." }, 400);

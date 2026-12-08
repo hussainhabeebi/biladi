@@ -22,6 +22,9 @@ export interface StaySettings {
   profitPerBooking: number;     // added to LiteAPI's net price, per booking, in `currency`
   currency:         string;     // prices requested from LiteAPI in this currency
   nationality:      string;     // default guest nationality (ISO-2)
+  // Flights (same LiteAPI key). Customers pay LiteAPI's price through LiteAPI's Stripe form.
+  flightsEnabled:      boolean;
+  flightMarkupPercent: number;  // sent as margin.rateSearch; LiteAPI honours it only if margin editing is on
 }
 
 export const STAY_DEFAULTS = { profitPerBooking: 30, currency: "SAR", nationality: "SA" };
@@ -36,12 +39,15 @@ export async function loadStaySettings(env: Env, tenantId: string): Promise<Stay
     profitPerBooking: Number.isFinite(Number(saved?.profitPerBooking)) ? Number(saved!.profitPerBooking) : STAY_DEFAULTS.profitPerBooking,
     currency:         String(saved?.currency || STAY_DEFAULTS.currency).toUpperCase(),
     nationality:      String(saved?.nationality || STAY_DEFAULTS.nationality).toUpperCase(),
+    flightsEnabled:      saved?.flightsEnabled === true,
+    flightMarkupPercent: Number.isFinite(Number(saved?.flightMarkupPercent)) ? Number(saved!.flightMarkupPercent) : 0,
   };
 }
 
-export async function saveStaySettings(env: Env, tenantId: string, s: Omit<StaySettings, "apiKey"> & { apiKey?: string }) {
+export async function saveStaySettings(env: Env, tenantId: string, s: Partial<Omit<StaySettings, "apiKey">> & { apiKey?: string }) {
   const current = await env.TENANT_CACHE_KV.get(settingsKey(tenantId), "json").catch(() => null) as Partial<StaySettings> | null;
-  const merged = { ...current, ...s, apiKey: s.apiKey || current?.apiKey || "" };
+  const given = Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined));
+  const merged = { ...current, ...given, apiKey: s.apiKey || current?.apiKey || "" };
   await env.TENANT_CACHE_KV.put(settingsKey(tenantId), JSON.stringify(merged));
 }
 

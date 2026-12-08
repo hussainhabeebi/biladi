@@ -59,3 +59,10 @@ export {
   type LiteApiExchange, type LiteApiRecorder, type StaySearchParams, type StayHotel, type StayOffer, type StayPrebook,
   type StayBookingResult, type StayCancellation, type LiteApiHolder, type LiteApiGuest, type LiteApiOccupancy,
 } from "./liteapi/client.js";
+export { type FlightSearchParams, type FlightContact, type FlightPassenger } from "./liteapi/client.js";
+export {
+  normalizeFlightSearch, normalizeFlightVerify, normalizeFlightPrebook, normalizeFlightBooking, splitLegs,
+  normalizeBaggage as normalizeAirBaggage, normalizeTerms as normalizeAirTerms, normalizePrice as normalizeAirPrice,
+  type AirSegment, type AirLeg, type AirBaggage, type AirPrice, type AirTerms, type AirOffer, type AirJourney,
+  type AirRequirements, type AirVerify, type AirPrebook, type AirBookingResult,
+} from "./liteapi/flights.js";

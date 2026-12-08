@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { href: "/tenants",      label: "Tenants",       icon: "🏢" },
   { href: "/bookings",     label: "Bookings",      icon: "📋" },
   { href: "/stays",        label: "Hotel bookings", icon: "🏨" },
+  { href: "/liteapi-flights", label: "LiteAPI flights", icon: "🛫" },
   { href: "/tripsafe",     label: "TripSafe",      icon: "🛡️" },
   { href: "/agents",       label: "Agents",        icon: "👥" },
   { href: "/leadvyne-agencies", label: "Leadvyne agencies", icon: "💬" },
@@ -32,7 +33,7 @@ const NAV_ITEMS = [
 
 // Staff see only the pages of the sections ticked for them (the API enforces it too).
 const SECTION_OF: Record<string, string> = {
-  "/bookings": "bookings", "/stays": "bookings", "/cancellations": "bookings", "/tripsafe": "bookings",
+  "/bookings": "bookings", "/stays": "bookings", "/liteapi-flights": "bookings", "/cancellations": "bookings", "/tripsafe": "bookings",
   "/agents": "agents", "/leadvyne-agencies": "agents",
   "/agent-requests": "agent_requests", "/wallet-recharges": "wallet_recharges",
   "/customer-wallets": "customer_wallets", "/support": "support", "/finance": "finance", "/supplier-logs": "logs",

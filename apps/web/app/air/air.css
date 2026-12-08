@@ -1,0 +1,34 @@
+/* Flights (LiteAPI) — builds on stays.css; brand navy #101D35, gold #D5AD57. */
+.air-card { display:grid; grid-template-columns:1fr auto; gap:14px 18px; padding:16px; background:#fff; border:1px solid #e5e7eb; border-radius:16px; transition:border-color .15s, box-shadow .15s; }
+.air-card:hover { border-color:#D5AD57; box-shadow:0 10px 26px #101d3512; }
+.air-card-legs { display:flex; flex-direction:column; gap:12px; min-width:0; }
+.air-card .stay-card-price { min-width:150px; gap:2px; }
+.air-fares { grid-column:1 / -1; display:grid; gap:8px; border-top:1px dashed #e5e7eb; padding-top:12px; }
+.air-leg { display:grid; grid-template-columns:minmax(150px,200px) 1fr; gap:14px; align-items:center; }
+.air-airline { display:flex; gap:10px; align-items:center; min-width:0; }
+.air-airline img, .air-logo-fallback { width:32px; height:32px; border-radius:8px; object-fit:contain; flex:none; background:#f5f6f8; }
+.air-logo-fallback { display:grid; place-items:center; font-size:11px; font-weight:800; color:#101D35; }
+.air-airline div { display:flex; flex-direction:column; min-width:0; }
+.air-airline b { font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.air-airline small, .air-times small { color:#6b7280; font-size:12px; }
+.air-times { display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; }
+.air-times > div:first-child, .air-times > div:last-child { display:flex; flex-direction:column; }
+.air-times > div:last-child { text-align:end; }
+.air-times b { font-size:20px; color:#101D35; }
+.air-times sup { font-size:11px; color:#b45309; margin-inline-start:2px; }
+.air-line { display:flex; flex-direction:column; align-items:center; gap:3px; text-align:center; min-width:0; }
+.air-line span { display:block; width:100%; height:2px; background:linear-gradient(90deg,#cbd5e1,#D5AD57,#cbd5e1); border-radius:2px; }
+.air-direct { color:#15803d !important; font-weight:700; }
+.air-stops { color:#b45309 !important; font-weight:700; }
+.air-tools { display:inline-flex; gap:14px; align-items:center; flex-wrap:wrap; }
+.air-phone { display:grid; grid-template-columns:78px 1fr; gap:8px; }
+.air-pay { min-height:240px; margin:12px 0; }
+.stay-co-summary .air-leg { grid-template-columns:1fr; gap:6px; padding-bottom:8px; border-bottom:1px solid #f1f5f9; }
+.stay-done-card .air-leg { grid-template-columns:1fr; gap:6px; }
+@media (max-width:760px) {
+  .air-card { grid-template-columns:1fr; }
+  .air-card .stay-card-price { flex-direction:row; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; }
+  .air-leg { grid-template-columns:1fr; gap:8px; }
+  .air-times b { font-size:18px; }
+}
+.air-phone .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }

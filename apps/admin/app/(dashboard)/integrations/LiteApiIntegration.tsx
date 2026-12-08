@@ -1,11 +1,12 @@
 "use client";
-// Admin → Integrations → LiteAPI (hotels). GET/POST /api/admin/integrations/liteapi.
+// Admin → Integrations → LiteAPI (hotels and flights). GET/POST /api/admin/integrations/liteapi.
 
 import { useEffect, useState } from "react";
 import { API, apiHeaders } from "@/lib/api";
 
 type Mode = "NOT_CONFIGURED" | "SANDBOX" | "PRODUCTION";
-interface Settings { enabled: boolean; apiKey: string; configured: boolean; mode: Mode; bookingAllowed: boolean; profitPerBooking: number; currency: string; nationality: string }
+interface Settings { enabled: boolean; apiKey: string; configured: boolean; mode: Mode; bookingAllowed: boolean; profitPerBooking: number; currency: string; nationality: string;
+  flightsEnabled: boolean; flightMarkupPercent: number; flightCheckoutAllowed: boolean }
 
 const MODE_LABEL: Record<Mode, { text: string; color: string }> = {
   NOT_CONFIGURED: { text: "No key saved", color: "#94a3b8" },
@@ -34,7 +35,7 @@ export function LiteApiIntegration() {
     try {
       const res = await fetch(`${API}/api/admin/integrations/liteapi`, {
         method: "POST", headers: apiHeaders(),
-        body: JSON.stringify({ enabled: s.enabled, profitPerBooking: Number(s.profitPerBooking), currency: s.currency, nationality: s.nationality, ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) }),
+        body: JSON.stringify({ enabled: s.enabled, profitPerBooking: Number(s.profitPerBooking), currency: s.currency, nationality: s.nationality, flightsEnabled: s.flightsEnabled, flightMarkupPercent: Number(s.flightMarkupPercent) || 0, ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error((data as any).error ?? `HTTP ${res.status}`);
@@ -49,7 +50,7 @@ export function LiteApiIntegration() {
     <section style={{ ...card, marginTop: 16 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
         <div style={{ width: 10, height: 10, borderRadius: "50%", background: "#D5AD57" }} />
-        <h2 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", margin: 0 }}>LiteAPI — Hotels &amp; Umrah hotels</h2>
+        <h2 style={{ fontSize: 16, fontWeight: 700, color: "#f1f5f9", margin: 0 }}>LiteAPI — Hotels, Umrah hotels &amp; Flights</h2>
         <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: "#D5AD5722", color: "#D5AD57" }}>Nuitée Connect</span>
       </div>
       <p style={{ color: "#94a3b8", fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>
@@ -88,6 +89,28 @@ export function LiteApiIntegration() {
             </div>
             <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>Hotels and Umrah tabs search LiteAPI live instead of showing the quote form.</div>
           </div>
+          <div onClick={() => setS({ ...s, flightsEnabled: !s.flightsEnabled })} style={{ background: s.flightsEnabled ? "#D5AD5722" : "#0f172a", border: `1px solid ${s.flightsEnabled ? "#D5AD57" : "#334155"}`, borderRadius: 10, padding: "12px 14px", cursor: "pointer", marginBottom: 12 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <b style={{ color: s.flightsEnabled ? "#f1f5f9" : "#94a3b8", fontSize: 13 }}>Enable LiteAPI flight search on the website</b>
+              <span style={{ width: 34, height: 18, borderRadius: 9, background: s.flightsEnabled ? "#D5AD57" : "#334155", position: "relative" }}>
+                <span style={{ position: "absolute", top: 2, left: s.flightsEnabled ? 16 : 2, width: 14, height: 14, borderRadius: "50%", background: "white" }} />
+              </span>
+            </div>
+            <div style={{ fontSize: 11, color: "#64748b", marginTop: 3 }}>The homepage Flights search opens LiteAPI results (/air/results) instead of the TripJack / other supplier results.</div>
+          </div>
+          <div style={{ maxWidth: 360, marginBottom: 12 }} onClick={(e) => e.stopPropagation()}>
+            <div style={label}>Flight markup % (optional)</div>
+            <input type="number" min={0} max={30} step={0.5} value={s.flightMarkupPercent} onChange={(e) => setS({ ...s, flightMarkupPercent: Number(e.target.value) })} style={input} />
+            <p style={hint}>
+              Customers pay LiteAPI&apos;s flight price in LiteAPI&apos;s payment form, so BILADI&apos;s profit is the markup set in the
+              LiteAPI dashboard. This % overrides it per search only if LiteAPI has enabled &quot;margin editing&quot; on the account; 0 = use the dashboard markup.
+            </p>
+          </div>
+          <p style={{ ...hint, marginBottom: 8, color: s.flightCheckoutAllowed ? "#fbbf24" : "#94a3b8" }}>
+            {!s.flightsEnabled ? "Flight search is off." : s.mode === "PRODUCTION"
+              ? "Flight checkout is OFF with a production key: payments would go to LiteAPI's card form, not BILADI's Saudi gateway. Customers see \"contact us\"."
+              : s.flightCheckoutAllowed ? "Flight checkout is ON in sandbox: pay with test card 4242 4242 4242 4242 (no real ticket, no money)." : "Flight checkout is off."}
+          </p>
           <p style={{ ...hint, marginBottom: 14, color: s.bookingAllowed ? "#fbbf24" : "#94a3b8" }}>
             {s.mode === "PRODUCTION"
               ? "Website booking is OFF with a production key until customer payment (Saudi gateway) is connected — a booking would charge the company card."

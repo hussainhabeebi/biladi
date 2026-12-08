@@ -233,7 +233,8 @@ function DateField({ id, label, value, min, onChange, empty, onOpen, rangeStart,
   );
 }
 
-export default function SearchWidget() {
+/** liteApi: send searches to the LiteAPI flight results (/air/results) instead of /search. */
+export default function SearchWidget({ liteApi = false }: { liteApi?: boolean } = {}) {
   const router = useRouter();
   const [tripType,   setTripType]   = useState<TripType>("One Way");
   const [origin,     setOrigin]     = useState<Airport | null>(null);
@@ -345,7 +346,7 @@ export default function SearchWidget() {
       ...(multi ? { legs: [`${origin.code}-${dest.code}-${departDate}`, ...extraLegs.map((l) => `${l.origin!.code}-${l.dest!.code}-${l.date}`)].join(",") } : {}),
     });
     // Round trips and multi-city pick one fare per leg (or a combined fare).
-    const url = `${tripType === "One Way" ? "/search" : "/search/journey"}?${params.toString()}`;
+    const url = liteApi ? `/air/results?${params.toString()}` : `${tripType === "One Way" ? "/search" : "/search/journey"}?${params.toString()}`;
     setSearching(true);
     router.prefetch(url);
     // Give mobile Safari one frame to paint the loading state before navigation.
@@ -374,7 +375,7 @@ export default function SearchWidget() {
       window.setTimeout(() => document.getElementById("sw-depart")?.focus(), 300);
       return;
     }
-    const url = searchUrl(s, currency);
+    const url = liteApi ? searchUrl(s, currency).replace(/^\/search(\/journey)?\?/, "/air/results?") : searchUrl(s, currency);
     setSearching(true);
     router.prefetch(url);
     window.requestAnimationFrame(() => router.push(url));

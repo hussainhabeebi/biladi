@@ -144,6 +144,55 @@ export class LiteApiClient {
   cancel(bookingId: string) {
     return this.call<{ data?: any }>("PUT", "book", `/bookings/${encodeURIComponent(bookingId)}`, undefined, 60000);
   }
+
+  // ── Flights (all on api.liteapi.travel). See ./flights.ts for the shapes. ──────────
+
+  /** Flight offers. `marginPercent` only works when LiteAPI enabled margin editing on the account. */
+  flightRates(p: FlightSearchParams) {
+    return this.call<{ data?: any[] }>("POST", "data", "/flights/rates", {
+      legs: p.legs, adults: p.adults,
+      ...(p.children ? { children: p.children } : {}), ...(p.infants ? { infants: p.infants } : {}),
+      cabinClass: p.cabinClass, currency: p.currency, ...(p.country ? { country: p.country } : {}),
+      ...(p.marginPercent && p.marginPercent > 0 ? { margin: { rateSearch: p.marginPercent } } : {}),
+      ...(p.sessionId ? { sessionId: p.sessionId } : {}),
+    }, 60_000);
+  }
+
+  /** Re-prices one offer with the airline. HTTP 404 = the offer expired. */
+  flightVerify(offerId: string, sessionId?: string) {
+    return this.call<{ data?: any[] }>("POST", "data", "/flights/verify", { offerId, ...(sessionId ? { sessionId } : {}) }, 60_000);
+  }
+
+  /** Holds the offer with the passengers and opens a Stripe payment (secretKey / publishableKey). */
+  flightPrebook(p: { offerId: string; contact: FlightContact; passengers: FlightPassenger[]; sessionId?: string }) {
+    return this.call<{ data?: any[] }>("POST", "data", "/flights/prebooks", {
+      offerId: p.offerId, usePaymentSdk: true, contact: p.contact, passengers: p.passengers,
+      ...(p.sessionId ? { sessionId: p.sessionId } : {}),
+    }, 90_000);
+  }
+
+  /** Books after the Stripe payment succeeded. Idempotent per prebookId. */
+  flightBook(p: { prebookId: string; transactionId: string; clientReference: string }) {
+    return this.call<{ data?: any[] }>("POST", "data", "/flights/bookings", {
+      prebookId: p.prebookId, payment: { method: "TRANSACTION_ID", transactionId: p.transactionId }, clientReference: p.clientReference,
+    }, 120_000);
+  }
+
+  flightBooking(bookingId: string) {
+    return this.call<{ data?: any[] }>("GET", "data", `/flights/bookings/${encodeURIComponent(bookingId)}`, undefined, 30_000);
+  }
+}
+
+export interface FlightSearchParams {
+  legs: { origin: string; destination: string; date: string }[];
+  adults: number; children?: number; infants?: number;
+  cabinClass: "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST";
+  currency: string; country?: string; marginPercent?: number; sessionId?: string;
+}
+export interface FlightContact { firstName: string; lastName: string; email: string; phoneCountryCode: string; phoneNumber: string }
+export interface FlightPassenger {
+  passengerType: 0 | 1 | 2; firstName: string; lastName: string; birthday: string; gender: "M" | "F";
+  nationality: string; documentType?: string; documentNumber?: string; documentExpiry?: string; documentIssueCountry?: string;
 }
 
 // ── Normalisation (only the fields the website uses) ─────────────────────────

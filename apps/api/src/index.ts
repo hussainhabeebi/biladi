@@ -42,6 +42,7 @@ import { customerAccountRoutes, customerSupportRoutes, createGuestSupportRequest
 import { enquiryRoutes } from "./routes/enquiries.js";
 import { customerPaymentRoutes } from "./routes/customer-payments.js";
 import { stayRoutes } from "./routes/stays.js";
+import { airRoutes } from "./routes/air.js";
 import { syncAllManualFareSheets } from "./lib/flight-sources.js";
 import { releaseGroupSeats } from "./lib/group-fares.js";
 import { runAkbarAutoChecks } from "./lib/akbar-auto-check.js";
@@ -89,6 +90,7 @@ app.route("/api/partner/v1",    partnerRoutes);
 app.route("/api/trips",          guestTripRoutes);
 app.post("/api/trips/support",   createGuestSupportRequest);
 app.route("/api/enquiries",      enquiryRoutes);
+app.route("/api/air",            airRoutes);        // LiteAPI flights (search, verify, prebook, book)
 app.route("/api/stays",          stayRoutes);       // LiteAPI hotel stays (search, prebook, book)   // public service enquiries (Umrah, transfers, cars, holidays, visa…)
 
 // Checkout token verification — validated by the signed JWT token itself
