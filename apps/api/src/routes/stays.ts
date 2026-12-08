@@ -53,12 +53,15 @@ function stayError(c: any, err: any, fallback: string) {
   if (code === LITEAPI_NO_AVAILABILITY) return c.json({ error: "No rooms are available for these dates. Please try other dates or another room.", code: "NO_AVAILABILITY", requestId: err?.requestId }, 409);
   if (code === "TIMEOUT") return c.json({ error: "The hotel system is slow to answer. Please try again.", code: "TIMEOUT", requestId: err?.requestId }, 504);
   if (code === "NOT_CONFIGURED") return c.json({ error: "Hotel booking is not available yet.", code: "NOT_CONFIGURED" }, 503);
-  return c.json({ error: fallback, code: code || "LITEAPI_ERROR", requestId: err?.requestId }, 502);
+  // Sandbox: show LiteAPI's own reason so the cause is visible without opening the logs.
+  const detail = c.get("staySandbox") && err?.message ? ` (${code || "ERROR"}: ${String(err.message).slice(0, 200)})` : code ? ` (${code})` : "";
+  return c.json({ error: fallback + detail, code: code || "LITEAPI_ERROR", requestId: err?.requestId }, 502);
 }
 
 async function settingsOr503(c: any) {
   const s = await loadStaySettings(c.env, c.get("tenantId"));
   if (!s.enabled || !s.apiKey) return { s, res: c.json({ error: "Hotel booking is not available yet.", code: "NOT_ENABLED" }, 503) };
+  c.set("staySandbox", stayMode(s) === "SANDBOX");
   return { s, res: null };
 }
 
