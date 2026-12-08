@@ -127,3 +127,68 @@ export async function checkOtp(env: OtpEnv, tenantId: string, phoneInput: string
   await kv.delete(key);
   return { ok: true, phone };
 }
+
+// ── Email codes (sent with Resend) ────────────────────────────────────────────────────────────────
+// Same rules as the SMS codes: 6 digits, 10 minutes, hashed in SESSIONS_KV, 5 tries, 30 s between codes,
+// 5 codes per address and 30 per IP per hour. The sender is passed in so this file stays free of email code.
+
+export const normalizeEmail = (input: string): string | null => {
+  const e = input.trim().toLowerCase();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254 ? e : null;
+};
+const emailId = (email: string) => `email:${email}`;
+
+export type EmailCodeSender = (email: string, code: string) => Promise<{ ok: boolean; error?: string }>;
+
+export async function requestEmailOtp(env: OtpEnv, tenantId: string, emailInput: string, ip: string, send: EmailCodeSender, now = Date.now()): Promise<OtpRequestResult> {
+  const email = normalizeEmail(emailInput);
+  if (!email) return { ok: false, status: 400, error: "Enter a valid email address." };
+  const id = emailId(email);
+  const kv = env.SESSIONS_KV;
+  const prev = await kv.get(codeKey(tenantId, id), "json").catch(() => null) as Stored | null;
+  if (prev && now - prev.sentAt < OTP_RESEND_SECONDS * 1000) {
+    const wait = Math.ceil((OTP_RESEND_SECONDS * 1000 - (now - prev.sentAt)) / 1000);
+    return { ok: false, status: 429, error: `Please wait ${wait} seconds before asking for a new code.`, retryAfter: wait };
+  }
+  for (const [kind, key, max] of [["email", email, OTP_PER_HOUR], ["ip", ip || "x", OTP_PER_IP_HOUR]] as const) {
+    const used = Number(await kv.get(hourKey(kind, tenantId, key)).catch(() => null) ?? 0);
+    if (used >= max) return { ok: false, status: 429, error: "Too many codes requested. Please try again in an hour." };
+  }
+  const code = sixDigits();
+  const sent = await send(email, code).catch((err) => ({ ok: false, error: err instanceof Error ? err.message : String(err) }));
+  if (!sent.ok) {
+    console.error("[customer-otp] email send failed", sent.error);
+    return { ok: false, status: sent.error?.includes("RESEND_API_KEY") ? 503 : 502, error: "We couldn't send the code by email. Please try again in a minute." };
+  }
+  await kv.put(codeKey(tenantId, id), JSON.stringify({ hash: await hashCode(env.JWT_SECRET, id, code), tries: 0, sentAt: now } satisfies Stored), { expirationTtl: OTP_TTL_SECONDS });
+  for (const [kind, key] of [["email", email], ["ip", ip || "x"]] as const) {
+    const k = hourKey(kind, tenantId, key);
+    const used = Number(await kv.get(k).catch(() => null) ?? 0);
+    await kv.put(k, String(used + 1), { expirationTtl: 3600 }).catch(() => {});
+  }
+  return { ok: true, resendAfter: OTP_RESEND_SECONDS, expiresIn: OTP_TTL_SECONDS };
+}
+
+export type EmailOtpCheck = { ok: true; email: string } | { ok: false; error: string };
+
+/** Checks an email code; on success it is deleted (one use). Wrong codes count towards OTP_MAX_TRIES. */
+export async function checkEmailOtp(env: OtpEnv, tenantId: string, emailInput: string, code: string): Promise<EmailOtpCheck> {
+  const email = normalizeEmail(emailInput);
+  if (!email || !/^\d{6}$/.test(code)) return { ok: false, error: "Enter the 6-digit code we sent." };
+  const id = emailId(email);
+  const kv = env.SESSIONS_KV;
+  const key = codeKey(tenantId, id);
+  const stored = await kv.get(key, "json").catch(() => null) as Stored | null;
+  if (!stored) return { ok: false, error: "This code has expired. Please ask for a new one." };
+  if (!sameText(stored.hash, await hashCode(env.JWT_SECRET, id, code))) {
+    const tries = stored.tries + 1;
+    if (tries >= OTP_MAX_TRIES) {
+      await kv.delete(key);
+      return { ok: false, error: "Too many wrong codes. Please ask for a new one." };
+    }
+    await kv.put(key, JSON.stringify({ ...stored, tries }), { expirationTtl: OTP_TTL_SECONDS });
+    return { ok: false, error: `That code is not right. ${OTP_MAX_TRIES - tries} tries left.` };
+  }
+  await kv.delete(key);
+  return { ok: true, email };
+}

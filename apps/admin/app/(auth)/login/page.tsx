@@ -6,6 +6,10 @@ export default function AdminLoginPage() {
   const router = useRouter();
   const [email, setEmail]   = useState("");
   const [pass, setPass]     = useState("");
+  const [useCode, setUseCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  const [code, setCode]     = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError]   = useState("");
   const [loading, setLoading] = useState(false);
   const [ready, setReady] = useState(false);
@@ -14,17 +18,32 @@ export default function AdminLoginPage() {
     if (q.get("ready")) setReady(true);
   }, []);
 
+  async function requestCode() {
+    setError("");
+    setNotice("");
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/email-otp/request`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/json", "x-tenant-slug": "biladi" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json().catch(() => ({})) as { error?: string; message?: string };
+    if (!res.ok) { setError(data.message ?? data.error ?? "Couldn't send the code"); return; }
+    setCodeSent(true);
+    setNotice(`If ${email.trim()} has admin access, a 6-digit code is on its way. It is valid for 10 minutes.`);
+  }
+
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError("");
 
     try {
+      if (useCode && !codeSent) { await requestCode(); return; }
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`, {
         method:      "POST",
         credentials: "include",
         headers:     { "Content-Type": "application/json", "x-tenant-slug": "biladi" },
-        body:        JSON.stringify({ email, password: pass }),
+        body:        JSON.stringify(useCode ? { email, otp: code.trim() } : { email, password: pass }),
       });
 
       if (res.ok) {
@@ -67,6 +86,11 @@ export default function AdminLoginPage() {
             Password saved — sign in with your email and new password.
           </div>
         )}
+        {notice && !error && (
+          <div style={{ background: "rgba(34,197,94,.12)", color: "#86efac", padding: "10px 14px", borderRadius: 6, marginBottom: 20, fontSize: 14 }}>
+            {notice}
+          </div>
+        )}
         {error && (
           <div style={{
             background: "#450a0a", color: "#fca5a5", padding: "10px 14px",
@@ -78,15 +102,24 @@ export default function AdminLoginPage() {
 
         <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <input
-            type="email" placeholder="Admin email" value={email}
+            type="email" placeholder="Admin email" value={email} readOnly={useCode && codeSent}
             onChange={(e) => setEmail(e.target.value)} required
             style={inputStyle}
           />
-          <input
-            type="password" placeholder="Password" value={pass}
-            onChange={(e) => setPass(e.target.value)} required
-            style={inputStyle}
-          />
+          {!useCode ? (
+            <input
+              type="password" placeholder="Password" value={pass}
+              onChange={(e) => setPass(e.target.value)} required
+              style={inputStyle}
+            />
+          ) : codeSent ? (
+            <input
+              type="text" placeholder="6-digit code" value={code} inputMode="numeric" autoComplete="one-time-code"
+              maxLength={6} pattern="[0-9]{6}" autoFocus required
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              style={inputStyle}
+            />
+          ) : null}
           <button
             type="submit" disabled={loading}
             style={{
@@ -96,7 +129,17 @@ export default function AdminLoginPage() {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? "Signing in…" : "Sign In"}
+            {loading ? "Please wait…" : !useCode ? "Sign In" : codeSent ? "Verify and sign in" : "Email me a code"}
+          </button>
+          {useCode && codeSent && (
+            <button type="button" disabled={loading} onClick={() => { setLoading(true); requestCode().catch(() => setError("Network error")).finally(() => setLoading(false)); }}
+              style={{ background: "none", border: 0, color: "#93c5fd", fontSize: 13, cursor: "pointer" }}>
+              Send a new code
+            </button>
+          )}
+          <button type="button" onClick={() => { setUseCode(!useCode); setCodeSent(false); setCode(""); setError(""); setNotice(""); }}
+            style={{ background: "none", border: 0, color: "#93c5fd", fontSize: 13, cursor: "pointer", textDecoration: "underline" }}>
+            {useCode ? "Sign in with password instead" : "Sign in with a code sent to my email"}
           </button>
           <a href={`/forgot-password${email ? `?email=${encodeURIComponent(email.trim())}` : ""}`} style={{ color: "#93c5fd", fontSize: 13, textAlign: "center" }}>Forgot password?</a>
         </form>
