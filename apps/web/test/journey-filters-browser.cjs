@@ -32,7 +32,7 @@ const { build } = qaRequire('esbuild');
         const end=trip==='ROUNDTRIP'?'BOM':'SIN';
         const base={supplier:'TRIPJACK',tripKey:'COMBO',airlineName:'Air India',airline:'AI',flightNumber:'1',origin:'BOM',destination:'DXB',departureTime:'2027-11-04T13:00:00',arrivalTime:'2027-11-04T15:00:00',duration:120,currency:'INR',stops:0,isRefundable:true,baggage:{checked:'15 Kg'}};
         const direct=[segment('BOM','DXB','2027-11-04T13:00:00'),segment('DXB',end,'2027-11-13T13:00:00')];
-        window.fetch=async()=>{window.calls++;return Response.json({searchId:'fixture',fares:[{...base,id:'direct',totalFare:100,segments:direct},{...base,id:'connection',flightNumber:'2',totalFare:200,segments:[segment('BOM','DEL','2027-11-04T13:00:00'),segment('DEL','DXB','2027-11-04T16:00:00'),...direct.slice(1)]}]})};
+        window.fetch=async(u)=>{if(String(u).includes('/api/air/'))return Response.json({journeys:[]});window.calls++;return Response.json({searchId:'fixture',fares:[{...base,id:'direct',totalFare:100,segments:direct},{...base,id:'connection',flightNumber:'2',totalFare:200,segments:[segment('BOM','DEL','2027-11-04T13:00:00'),segment('DEL','DXB','2027-11-04T16:00:00'),...direct.slice(1)]}]})};
       },{trip});
       await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
       const query=trip==='ROUNDTRIP'?'tripType=ROUNDTRIP&origin=BOM&destination=DXB&departureDate=2027-11-04&returnDate=2027-11-13':'tripType=MULTICITY&legs=BOM-DXB-2027-11-04,DXB-SIN-2027-11-13';

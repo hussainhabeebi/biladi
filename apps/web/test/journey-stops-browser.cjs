@@ -29,7 +29,7 @@ const { build } = qaRequire('esbuild');
         window.calls = 0;
         const f = (id, tripKey, o, d, day, stops, details, extra = {}) => ({ id, supplier: 'AKBAR', tripKey, airline: '6E', airlineName: 'IndiGo', flightNumber: id, origin: o, destination: d, departureTime: `${day}T06:00:00`, arrivalTime: `${day}T12:00:00`, duration: 360, stops, stopDetails: details, totalFare: 5000, currency: 'INR', isRefundable: true, baggage: { checked: '15 Kg' }, ...extra });
         const legs = [['ONWARD', 'BOM', 'DEL', '2027-11-04'], ['RETURN', 'DEL', 'BOM', '2027-11-12']];
-        window.fetch = async () => { window.calls++; return Response.json({ searchId: 's', availableSuppliers: ['AKBAR'], fares: legs.flatMap(([k, o, d, day]) => [
+        window.fetch = async (u) => { if (String(u).includes('/api/air/')) return Response.json({ journeys: [] }); window.calls++; return Response.json({ searchId: 's', availableSuppliers: ['AKBAR'], fares: legs.flatMap(([k, o, d, day]) => [
           f(`${k}-0`, k, o, d, day, 0, []),
           f(`${k}-1`, k, o, d, day, 1, [{ airport: 'BLR', layoverMinutes: 160 }]),
           f(`${k}-2`, k, o, d, day, 2, [{ airport: 'BLR', layoverMinutes: 60 }, { airport: 'HYD', layoverMinutes: 95 }]),

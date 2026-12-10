@@ -80,7 +80,7 @@ export function AirResults({ q, embedded = false }: { q: AirQuery; embedded?: bo
     let alive = true;
     setState((s) => ({ ...s, loading: true, error: "" }));
     airApi<{ journeys: AirJourney[]; sandbox: boolean; checkoutAllowed: boolean; currency: string }>("/search", searchBody(q))
-      .then((r) => alive && setState({ loading: false, error: "", ...r }))
+      .then((r) => alive && setState({ loading: false, error: "", journeys: Array.isArray(r?.journeys) ? r.journeys : [], sandbox: !!r?.sandbox, checkoutAllowed: !!r?.checkoutAllowed, currency: r?.currency || "SAR" }))
       .catch((e) => alive && setState((s) => ({ ...s, loading: false, error: e.message })));
     return () => { alive = false; };
   }, [q]);
