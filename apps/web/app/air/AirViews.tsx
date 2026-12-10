@@ -67,7 +67,9 @@ function Summary({ q }: { q: AirQuery }) {
 
 type Sort = "price" | "duration" | "departure";
 
-export function AirResults({ q }: { q: AirQuery }) {
+// embedded: shown under the round-trip / multi-city results (/search/journey) as an extra
+// section; it shows nothing while LiteAPI flights are off, fail or find no flights.
+export function AirResults({ q, embedded = false }: { q: AirQuery; embedded?: boolean }) {
   const router = useRouter();
   const [state, setState] = useState<{ loading: boolean; error: string; journeys: AirJourney[]; sandbox: boolean; checkoutAllowed: boolean; currency: string }>({ loading: true, error: "", journeys: [], sandbox: false, checkoutAllowed: false, currency: "SAR" });
   const [sort, setSort] = useState<Sort>("price");
@@ -95,11 +97,13 @@ export function AirResults({ q }: { q: AirQuery }) {
     router.push("/air/checkout");
   }
 
+  if (embedded && (state.error || (!state.loading && !state.journeys.length))) return null;
+
   return (
-    <div className="stay-shell">
-      <Summary q={q} />
+    <div className={embedded ? "air-embedded" : "stay-shell"}>
+      {embedded ? <h2 className="air-embedded-title">More fares{state.journeys.length ? ` (${list.length})` : ""}</h2> : <Summary q={q} />}
       {state.sandbox && <p className="stay-sandbox">{SANDBOX_NOTE}</p>}
-      {state.loading ? <div className="stay-msg" role="status">Searching airlines for the best fares… this can take up to 30 seconds.</div>
+      {state.loading ? <div className="stay-msg" role="status">{embedded ? "Looking for more fares…" : "Searching airlines for the best fares…"} this can take up to 30 seconds.</div>
         : state.error ? <div className="stay-msg stay-error" role="alert">{state.error} <a href="/#flight-search">Search again</a></div>
           : !state.journeys.length ? <div className="stay-msg">No flights found for these dates. Please try other dates or airports. <a href="/#flight-search">Search again</a></div>
             : (

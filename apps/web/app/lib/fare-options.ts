@@ -27,7 +27,8 @@ export const optionPrice = (f: FareOptionLike) => Number(f.displayPrice ?? f.tot
 
 export function flightKey(f: FareOptionLike) {
   const route = f.segments?.map((s) => s.flightNumber).join("+") || f.flightNumber || "";
-  return [f.airline ?? "", route, f.departureTime ?? "", f.arrivalTime ?? "", f.stops ?? 0].join("|");
+  // LiteAPI fares keep their own card: their fare options book through a different checkout.
+  return [f.airline ?? "", route, f.departureTime ?? "", f.arrivalTime ?? "", f.stops ?? 0, f.supplier === "LITEAPI" ? "LITEAPI" : ""].join("|");
 }
 
 export interface FlightGroup<T extends FareOptionLike> { key: string; lead: T; options: T[] }

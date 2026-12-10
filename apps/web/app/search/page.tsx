@@ -16,6 +16,9 @@ import { altOptions, cabinPerk, checkedPerk, fareLabel, flightKey, groupFareOpti
 import { fareBaggageView } from "../lib/baggage";
 import { matchesStops, stopCount, stopsLabel, viaText } from "../lib/stops";
 import { convertInr, currencyMeta, fetchFxRates, formatIn, isShownCurrency, type FxRates } from "../lib/fx";
+import { fetchLiteApiFares } from "./liteapi-fares";
+import LiteApiBook from "./LiteApiBook";
+import { airQueryFrom } from "../lib/air";
 
 type SearchParams = {
   origin?: string; destination?: string; departureDate?: string;
@@ -151,9 +154,13 @@ export default async function SearchResultsPage({ searchParams }: SearchPageProp
     children: parseInt(params.children ?? "0") || 0,
     infants: parseInt(params.infants ?? "0") || 0,
   };
-  const [result, aedRate, groupResult] = await Promise.all([
-    searchFlights(params, sessionId, tracking), fetchRates(),
+  // LiteAPI flights (when Admin has them on) are searched alongside and shown in the same list.
+  const airQuery = airQueryFrom({ ...params, tripType: "ONEWAY" } as Record<string, string | undefined>);
+  const ratesPromise = fetchRates();
+  const [result, aedRate, groupResult, liteApiFares] = await Promise.all([
+    searchFlights(params, sessionId, tracking), ratesPromise,
     fetchGroupFares({ origin: params.origin?.toUpperCase(), destination: params.destination?.toUpperCase(), departureDate: params.departureDate, ...pax }),
+    airQuery ? ratesPromise.then((r) => fetchLiteApiFares(airQuery, r)) : Promise.resolve([] as any[]),
   ]);
   const requestedCurrency = params.currency ?? null;
   const failingSuppliers = Object.keys(result.supplierErrors ?? {});
@@ -161,9 +168,9 @@ export default async function SearchResultsPage({ searchParams }: SearchPageProp
     .filter(([, ok]) => !ok).map(([name]) => name);
   // A cached live search from before group fares had their own cards may still contain them:
   // they are shown only as Special Group Fare cards (when the group fare lookup answered).
-  const allFares = groupResult.ok
+  const allFares = [...(groupResult.ok
     ? (result.fares as any[]).filter((f) => !(f?.supplier === "MANUAL" && f?.raw?.groupFare === true))
-    : result.fares as any[];
+    : result.fares as any[]), ...liteApiFares];
   const filteredFares = filterAndSortFares(allFares, params);
   const rank = (fare: any) => airportRank(fare, params);
   // One card per flight; the airline's fare options (Saver / Standard / Flexi…) inside it.
@@ -567,11 +574,13 @@ function FareCard({ fare, options, requestedCurrency, aedRate, searchId, searchE
         <div className="fare-card-v2-price-col">
           <div className="fare-card-v2-price">{options.length > 1 && <small style={{ fontSize: 12, fontWeight: 700, color: "#64748b", marginRight: 4 }}>from</small>}{formatMoney(shown.amount, shown.currency)}</div>
           <div className="fare-card-v2-price-note">
-            {shown.converted ? `≈ ${formatMoney(price, fareCurrency)}` : fareCurrency}
+            {fare.supplier === "LITEAPI" ? "taxes included" : shown.converted ? `≈ ${formatMoney(price, fareCurrency)}` : fareCurrency}
             {!fare.isBookable && " · indicative"}
             {adults + children + infants > 1 && ` · total for ${adults + children + infants} travellers`}
           </div>
-          {isBookable && options.length > 1 ? null : isBookable ? (
+          {isBookable && options.length > 1 ? null : isBookable && fare.supplier === "LITEAPI" ? (
+            <LiteApiBook selection={fare.raw.liteapi} className="fare-card-v2-book">Book Now</LiteApiBook>
+          ) : isBookable ? (
             <a href={buildBookUrl(fare, fareCurrency, price, adults, children, infants, shown.converted ? shown.currency : undefined, searchId, linkParams(fare))} className="fare-card-v2-book">
               Book Now
             </a>
@@ -596,7 +605,8 @@ function FareCard({ fare, options, requestedCurrency, aedRate, searchId, searchE
               price: formatMoney(oShown.amount, oShown.currency),
               diff: diff > 0 ? formatMoney(inChosenCurrency(diff, fareCurrency, requestedCurrency, aedRate).amount, oShown.currency) : undefined,
               perks: [perks.refund, cabinLabel, perks.meal, checkedPerk(perks.checked), cabinPerk(perks.cabin)].filter(Boolean).join(" · "),
-              bookUrl: buildBookUrl(o, fareCurrency, op, adults, children, infants, oShown.converted ? oShown.currency : undefined, searchId, linkParams(o)),
+              bookUrl: o.supplier === "LITEAPI" ? "/air/checkout" : buildBookUrl(o, fareCurrency, op, adults, children, infants, oShown.converted ? oShown.currency : undefined, searchId, linkParams(o)),
+              ...(o.supplier === "LITEAPI" ? { selection: o.raw.liteapi } : {}),
             };
           })}
         />

@@ -9,7 +9,7 @@ money. Mark each case **Pass / Fail**; for a Fail add a screenshot of Admin → 
 
 | Step | Website page | LiteAPI call |
 |---|---|---|
-| Search | Homepage Flights tab → `/air/results` | `POST /flights/rates` |
+| Search | Homepage Flights tab → `/search` (one way: LiteAPI fares mixed with TripJack) or `/search/journey` (round trip / multi-city: LiteAPI fares under "More fares") | `POST /flights/rates` |
 | Price check | Select → `/air/checkout` | `POST /flights/verify` |
 | Hold seats | Continue to payment | `POST /flights/prebooks` (opens the payment form) |
 | Pay | LiteAPI / Stripe card form on the checkout page | — (Stripe) |
@@ -31,7 +31,7 @@ money would go to LiteAPI's Stripe account, not BILADI's Saudi gateway. Customer
 |---|---|---|---|
 | A1 | Release API + Admin with this code | GitHub → Actions → Release - API + Admin from main | Workflow green |
 | A2 | Turn flights on | Admin → Integrations → LiteAPI: key already saved (sandbox) → **Enable LiteAPI flight search** ON → Save | "Saved ✓"; note says "Flight checkout is ON in sandbox" |
-| A3 | Website | Homepage → Flights → search | Opens `/air/results` (not `/search`) |
+| A3 | Website | Homepage → Flights → search | One way: LiteAPI fares ("taxes included") appear between TripJack fares and **Book Now** opens `/air/checkout`. Round trip / multi-city: a **More fares** section under the TripJack results; **Select** opens `/air/checkout` |
 
 ## B. Search
 
@@ -70,7 +70,7 @@ lists in its dashboard) and dates 3–8 weeks ahead.
 | # | Test | Expected |
 |---|---|---|
 | D1 | Production key (only if agreed) | Search works; checkout shows "Online payment for flights is coming soon" + WhatsApp — no payment possible |
-| D2 | Turn off | Admin → LiteAPI flights OFF | Flights tab goes back to the normal `/search` |
+| D2 | Turn off | Admin → LiteAPI flights OFF | Only TripJack fares are shown; no "More fares" section |
 
 ## Common errors
 

@@ -24,6 +24,10 @@ import { browserTracking } from "../../lib/visitor";
 import { NO_CHECKED_BAG_TEXT, carriedBaggage, checkedTag, fareBaggageView } from "../../lib/baggage";
 import { readPrefCurrency } from "../../lib/currency-pref";
 import { convertInr, fetchFxRates, formatIn, type FxRates } from "../../lib/fx";
+import "../../stays/stays.css";
+import "../../air/air.css";
+import { AirResults } from "../../air/AirViews";
+import { airQueryFrom } from "../../lib/air";
 
 type Segment = { airline: string; airlineName: string; flightNumber: string; origin: string; destination: string; departureTime: string; arrivalTime: string; duration: number; isReturn?: boolean };
 type Fare = {
@@ -83,6 +87,8 @@ function Journey() {
   for (const key of ["stops", "depBand", "refundable", "baggage", "airlines", "sort"]) searchQuery.delete(key);
   const searchKey = searchQuery.toString();
 
+  // LiteAPI flights (combined return / multi-city fares) shown under the main results.
+  const airQuery = useMemo(() => airQueryFrom(Object.fromEntries(searchQuery.entries())), [searchKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const [fares, setFares] = useState<Fare[] | null>(null);
   // Prices in the visitor's chosen currency (automatic exchange rates); INR fares otherwise.
   const [fx, setFx] = useState<{ cur: string; rates: FxRates }>({ cur: "INR", rates: {} });
@@ -303,6 +309,7 @@ function Journey() {
           ) : null}
         </div>
       )}
+      {airQuery && <AirResults key={searchKey} q={airQuery} embedded />}
     </main>
   );
 }

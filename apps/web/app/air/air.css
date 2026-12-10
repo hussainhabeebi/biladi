@@ -37,3 +37,7 @@
 .air-pay button:hover { background:#1b2c4d; }
 .air-pay button:disabled { opacity:.6; cursor:wait; }
 .air-pay button:focus-visible { outline:3px solid #D5AD57; outline-offset:3px; }
+
+/* LiteAPI fares under the round-trip / multi-city results */
+.air-embedded { margin-top: 28px; }
+.air-embedded-title { font-size: 18px; font-weight: 800; color: #101D35; margin: 0 0 10px; }

@@ -4,6 +4,7 @@
 // selected, the rest behind "+N more fares". One Book button for the chosen fare.
 import { useState } from "react";
 import FareRulesButton from "./FareRulesButton";
+import { saveSelection, type AirSelection } from "../lib/air";
 
 export interface FareOptionRow {
   id: string;
@@ -13,6 +14,7 @@ export interface FareOptionRow {
   diff?: string;
   perks: string;
   bookUrl: string;
+  selection?: AirSelection;   // LiteAPI fares: kept in this tab for /air/checkout
 }
 
 export default function FareOptionsList({ options, seatsLeft }: { options: FareOptionRow[]; seatsLeft?: number }) {
@@ -40,7 +42,7 @@ export default function FareOptionsList({ options, seatsLeft }: { options: FareO
                 {/* Fare rules come from TripJack; Poomas / manual fares have none online. */}
                 {isSel && o.supplier === "TRIPJACK" && <FareRulesButton fareId={o.id} />}
               </div>
-              {isSel && <a className="fare-variant-book" href={o.bookUrl} onClick={(e) => e.stopPropagation()}>Book</a>}
+              {isSel && <a className="fare-variant-book" href={o.bookUrl} onClick={(e) => { e.stopPropagation(); if (o.selection) saveSelection(o.selection); }}>Book</a>}
             </label>
           );
         })}
