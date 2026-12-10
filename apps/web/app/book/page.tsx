@@ -291,6 +291,8 @@ export default function BookPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
+  // Same traveller already booked on this route and date (checked while names are typed).
+  const [dupTraveller, setDupTraveller] = useState<{ name: string; message: string } | null>(null);
   const [fareExpired, setFareExpired] = useState(false);
   const [confirmation, setConfirmation] = useState<any>(null);
   // Hold now, pay later (when the airline allows it).
@@ -891,6 +893,27 @@ export default function BookPage() {
     }
   }
 
+  // Airlines refuse a second booking for the same traveller on the same route and date, so
+  // check while the names are typed (not after payment). Debounced; failures never block.
+  const dupKey = fare ? `${fare.origin}|${fare.destination}|${fare.departureTime?.slice(0, 10)}|${passengers.map((p) => `${p.firstName.trim()} ${p.lastName.trim()}`).join(",")}` : "";
+  useEffect(() => {
+    if (!fare || confirmation) return;
+    const names = passengers.map((p) => `${p.firstName.trim()} ${p.lastName.trim()}`).filter((n) => n.length >= 3 && n.includes(" "));
+    if (!names.length) { setDupTraveller(null); return; }
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`${apiUrl}/api/book/check-travellers`, {
+        method: "POST", signal: ctl.signal,
+        headers: { "Content-Type": "application/json", "x-tenant-slug": "biladi" },
+        body: JSON.stringify({ origin: fare.origin, destination: fare.destination, departureDate: fare.departureTime.slice(0, 10), names }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { duplicate?: string | null; message?: string } | null) => setDupTraveller(d?.duplicate ? { name: d.duplicate, message: d.message ?? `${d.duplicate} already has a booking on this route and date.` } : null))
+        .catch(() => {});
+    }, 700);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [dupKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!fare || submitting || fareExpired || bookingUncertain) return;
@@ -906,6 +929,7 @@ export default function BookPage() {
         : null;
       if (problem) { setError(problem); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     }
+    if (dupTraveller && !pendingPayment) { setError(dupTraveller.message); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     const bagProblem = baggageChoiceProblem();
     if (bagProblem) { setError(bagProblem); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (!reviewing) { setReviewing(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -1135,6 +1159,11 @@ export default function BookPage() {
             <span>👤</span>
             <div><h2>Traveller details</h2><p>Enter details exactly as on your passport.</p></div>
           </div>
+          {dupTraveller && (
+            <p role="alert" style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 14 }}>
+              ⚠ {dupTraveller.message}
+            </p>
+          )}
           {passengers.map((p, i) => (
             <div className="pax" key={i}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>

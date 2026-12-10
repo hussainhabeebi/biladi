@@ -109,7 +109,7 @@ passenger name for every booking — the same name on the same flight and date i
 | H3 | Manual re-check | Booking error log → **Fetch booking details from TripJack** (after 5–10 min) | Still PENDING: warning logged, nothing breaks. Ticketed: PNR + ticket numbers saved, red message cleared |
 | H4 | E-ticket after late ticketing | When H3 finds the PNR | Customer gets the e-ticket email (Admin → Settings → Email → Recent emails: type booking, sent) |
 | H5 | My Trips while pending | Website → My Trips / Find my booking | Booking shown as being confirmed, without a PNR yet |
-| H6 | Duplicate | Book the same flight + date again with the same passenger names | TripJack / airline refuses: duplicate booking; no second ticket |
+| H6 | Duplicate | Book the same route + date again and type the same passenger names | Red warning under "Traveller details" while typing ("… already has a booking on this route and date"); the booking can't continue; no payment, no TripJack call |
 | H7 | Compare airlines | Book one full-service airline (e.g. Air India) and one low-cost airline (e.g. IndiGo) | Note which is ticketed at once and which stays PENDING; ask TripJack support about bookings pending for hours |
 
 ## Common errors
