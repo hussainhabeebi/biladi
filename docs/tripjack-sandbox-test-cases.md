@@ -69,14 +69,24 @@ The payment gateway is not connected yet, so test booking with **Hold fare, pay 
 | F2 | Wrong key | (Only if agreed) temporarily wrong key in Admin, then restore | Customer sees a friendly message; API Logs show 401/403 |
 | F3 | Gateway down | (Only if agreed) stop the gateway in Coolify, then start it | Friendly message; logs show the connection error |
 
-## G. Later — needs the payment gateway
+## G. Test payment and ticket (test wallet)
 
-| # | Test | Expected |
-|---|---|---|
-| G1 | Pay and ticket | Payment → TripJack ticket → PNR + ticket numbers → e-ticket email/PDF |
-| G2 | Pay a held fare | Pay link from E4 → ticket issued |
-| G3 | Cancellation | My Trips → cancel → charges quote → refund |
-| G4 | Hotels (TripJack Hotel API) | Admin → Integrations → "Sync hotel cities" first, then search → review → book |
+While Admin → Integrations → TripJack → Environment is **UAT (Sandbox)**, TripJack fares show a
+**Test wallet (test mode only)** payment option. It takes no money: it marks the booking paid and the
+normal flow books and tickets it on TripJack's test server. It disappears when the Environment is
+switched to Production.
+
+| # | Test | Steps | Expected |
+|---|---|---|---|
+| G1 | Pay and ticket | Select a TripJack fare (green label) → traveller details → Pay with **Test wallet** → PAYMENT | Payment result page → booking CONFIRMED/TICKETED with PNR (ticket numbers when TripJack issues them) |
+| G2 | Pay a held fare | Open the pay link from E4 → **Pay with test wallet** | Same as G1 for the held booking |
+| G3 | Admin view | Admin → Bookings → the booking | Supplier TRIPJACK, paid (MANUAL, test), PNR, booking events |
+| G4 | E-ticket | Check the email used / My Trips | E-ticket with PNR |
+| G5 | TripJack side | TripJack UAT portal → Manage Bookings | Same booking, ticketed |
+| G6 | Not for others | A LiteAPI / Akbar / group fare | No test wallet option |
+| G7 | Cancellation | My Trips → cancel a G1 booking | Charges quote → cancelled on TripJack (no real refund) |
+
+Later, with the real payment gateway (Moyasar): card payment → ticket, and refunds.
 
 ## Common errors
 

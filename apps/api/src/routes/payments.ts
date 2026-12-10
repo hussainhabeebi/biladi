@@ -40,6 +40,16 @@ async function getTenantPaymentSettings(env: Env, tenantId: string) {
   return raw ? JSON.parse(raw) : null;
 }
 
+// TripJack test payment: allowed only while Admin → Integrations → TripJack is on UAT (test server).
+export async function tripjackTestMode(env: Env, tenantId: string): Promise<boolean> {
+  try {
+    const saved = await env.TENANT_CACHE_KV.get(`admin_settings:${tenantId}:integration:tripjack`, "json") as { environment?: string } | null;
+    return (saved?.environment ?? "UAT") !== "PRODUCTION";
+  } catch {
+    return false;
+  }
+}
+
 // ── GET /api/payments/config — safe checkout configuration ───────────────────
 
 paymentRoutes.get("/config", async (c) => {
@@ -56,7 +66,63 @@ paymentRoutes.get("/config", async (c) => {
     defaultGateway: preferred, gateways: configured,
     // Card payments can be made in INR, or in AED at the admin-set rate (INR per 1 AED).
     currencies: { INR: true, AED: Boolean(nomodConfigured && aedRate) }, aedRate,
+    // Test wallet for TripJack fares while TripJack is on its UAT (test) server.
+    testPay: { TRIPJACK: await tripjackTestMode(c.env, tenantId) },
   });
+});
+
+// ── POST /api/payments/test-pay — TripJack UAT only ──────────────────────────
+// Marks a TripJack booking as paid without taking money, then runs the normal paid-booking
+// flow (TripJack book + ticket on the UAT server). Refused for other suppliers and once
+// TripJack is switched to PRODUCTION in Admin.
+
+paymentRoutes.post("/test-pay", zValidator("json", z.object({ bookingId: z.string().min(1) })), async (c) => {
+  const { bookingId } = c.req.valid("json");
+  if (c.get("userRole") === "CHECKOUT" && c.get("checkoutBookingId") !== bookingId) {
+    throw new HTTPException(403, { message: "Checkout session does not match this booking" });
+  }
+  const db       = c.get("db");
+  const tenantId = c.get("tenantId");
+  if (!(await tripjackTestMode(c.env, tenantId))) {
+    throw new HTTPException(403, { message: "Test payment is available only while TripJack is in test (UAT) mode" });
+  }
+
+  const [booking] = await db
+    .select({
+      id: bookings.id, status: bookings.status, supplier: bookings.supplier, totalAmount: bookings.totalAmount,
+      currency: bookings.currency, heldUntil: bookings.heldUntil, flightData: bookings.flightData,
+    })
+    .from(bookings)
+    .where(and(eq(bookings.id, bookingId), eq(bookings.tenantId, tenantId)))
+    .limit(1);
+  if (!booking) throw new HTTPException(404, { message: "Booking not found" });
+  if (booking.supplier !== "TRIPJACK") throw new HTTPException(400, { message: "Test payment is only for TripJack fares" });
+  if (!["HELD", "PAYMENT_PENDING"].includes(booking.status)) {
+    throw new HTTPException(409, { message: `Booking is ${booking.status}` });
+  }
+  if (booking.status === "HELD" && booking.heldUntil && booking.heldUntil.getTime() < Date.now()) {
+    throw new HTTPException(409, { message: "This hold has expired and the airline has released the seats. Please search again." });
+  }
+  const [paid] = await db.select({ id: payments.id }).from(payments)
+    .where(and(eq(payments.bookingId, bookingId), eq(payments.status, "SUCCESS"))).limit(1);
+  if (paid) throw new HTTPException(409, { message: "This booking is already paid" });
+
+  await freezeBookingPrice(db, tenantId, booking);
+  const orderId = `testpay_${bookingId}`;
+  const [slot] = await db.insert(payments).values({
+    bookingId, gateway: "MANUAL", gatewayOrderId: orderId, gatewayPaymentId: orderId,
+    amount: Number(booking.totalAmount).toFixed(2), currency: booking.currency, status: "SUCCESS",
+    gatewayResponse: { test: true, note: "TripJack UAT test payment — no money taken" },
+  } as any).onConflictDoNothing().returning({ id: payments.id });
+  if (!slot) throw new HTTPException(409, { message: "A test payment for this booking is already in progress" });
+
+  await db.update(bookings)
+    .set({ status: "PAYMENT_PENDING" as any, updatedAt: new Date() } as any)
+    .where(and(eq(bookings.id, bookingId), eq(bookings.tenantId, tenantId)));
+  await c.env.BOOKING_QUEUE.send({
+    type: "PAYMENT_CAPTURED", gatewayPaymentId: orderId, orderId, amount: Number(booking.totalAmount), bookingId, tenantId,
+  });
+  return c.json({ ok: true, bookingId, test: true });
 });
 
 // ── POST /api/payments/checkout ───────────────────────────────────────────────
