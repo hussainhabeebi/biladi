@@ -101,7 +101,7 @@ export function AirResults({ q, embedded = false }: { q: AirQuery; embedded?: bo
 
   return (
     <div className={embedded ? "air-embedded" : "stay-shell"}>
-      {embedded ? <h2 className="air-embedded-title">More fares{state.journeys.length ? ` (${list.length})` : ""}</h2> : <Summary q={q} />}
+      {embedded ? <h2 className="air-embedded-title">More fares{state.journeys.length ? ` (${list.length})` : ""}{state.sandbox && <span className="supplier-test-tag supplier-liteapi" title="Shown only in test mode">LiteAPI</span>}</h2> : <Summary q={q} />}
       {state.sandbox && <p className="stay-sandbox">{SANDBOX_NOTE}</p>}
       {state.loading ? <div className="stay-msg" role="status">{embedded ? "Looking for more fares…" : "Searching airlines for the best fares…"} this can take up to 30 seconds.</div>
         : state.error ? <div className="stay-msg stay-error" role="alert">{state.error} <a href="/#flight-search">Search again</a></div>

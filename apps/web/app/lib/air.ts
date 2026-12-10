@@ -82,3 +82,10 @@ export interface AirSelection { q: AirQuery; offer: AirOffer; journey: Omit<AirJ
 const SEL = "air_selection";
 export function saveSelection(s: AirSelection) { try { sessionStorage.setItem(SEL, JSON.stringify(s)); } catch { /* private mode */ } }
 export function loadSelection(): AirSelection | null { try { return JSON.parse(sessionStorage.getItem(SEL) ?? "null"); } catch { return null; } }
+
+// ── Test-mode supplier labels ────────────────────────────────────────────────
+// While LiteAPI is in sandbox (testing), result cards show which supplier a flight comes
+// from. Once LiteAPI uses its live key the labels disappear for customers.
+const SUPPLIER_NAMES: Record<string, string> = { TRIPJACK: "TripJack", LITEAPI: "LiteAPI", AKBAR: "Akbar", MANUAL: "Group fare", DUFFEL: "Duffel", GOOGLE_SERP: "Google" };
+export const supplierName = (s?: string) => (s ? SUPPLIER_NAMES[s] ?? s : "");
+export const showSupplierLabels = () => fetchAirConfig().then((c) => c?.mode === "SANDBOX");

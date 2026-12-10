@@ -17,6 +17,7 @@ import { fareBaggageView } from "../lib/baggage";
 import { matchesStops, stopCount, stopsLabel, viaText } from "../lib/stops";
 import { convertInr, currencyMeta, fetchFxRates, formatIn, isShownCurrency, type FxRates } from "../lib/fx";
 import { fetchLiteApiFares } from "./liteapi-fares";
+import { showSupplierLabels, supplierName } from "../lib/air";
 import LiteApiBook from "./LiteApiBook";
 import { airQueryFrom } from "../lib/air";
 
@@ -157,10 +158,11 @@ export default async function SearchResultsPage({ searchParams }: SearchPageProp
   // LiteAPI flights (when Admin has them on) are searched alongside and shown in the same list.
   const airQuery = airQueryFrom({ ...params, tripType: "ONEWAY" } as Record<string, string | undefined>);
   const ratesPromise = fetchRates();
-  const [result, aedRate, groupResult, liteApiFares] = await Promise.all([
+  const [result, aedRate, groupResult, liteApiFares, testLabels] = await Promise.all([
     searchFlights(params, sessionId, tracking), ratesPromise,
     fetchGroupFares({ origin: params.origin?.toUpperCase(), destination: params.destination?.toUpperCase(), departureDate: params.departureDate, ...pax }),
     airQuery ? ratesPromise.then((r) => fetchLiteApiFares(airQuery, r)) : Promise.resolve([] as any[]),
+    showSupplierLabels(),
   ]);
   const requestedCurrency = params.currency ?? null;
   const failingSuppliers = Object.keys(result.supplierErrors ?? {});
@@ -333,6 +335,7 @@ export default async function SearchResultsPage({ searchParams }: SearchPageProp
                   <div style={{ fontSize: 12, color: "#94a3b8", fontWeight: 700, margin: "8px 0 2px" }}>Flights from nearby airports</div>
                 )}
                 <FareCard
+                  testLabel={testLabels}
                   fare={fare}
                   options={optionsByKey.get(flightKey(fare)) ?? [fare]}
                   requestedCurrency={requestedCurrency}
@@ -480,7 +483,7 @@ function optionLinkParams(fare: any, options: any[]): Record<string, string> {
   return extra;
 }
 
-function FareCard({ fare, options, requestedCurrency, aedRate, searchId, searchEventId, autoBaggage = false, adults, children = 0, infants = 0 }: { fare: any; options: any[]; requestedCurrency: string | null; aedRate: FxRates; searchId?: string; searchEventId?: string; autoBaggage?: boolean; adults: number; children?: number; infants?: number }) {
+function FareCard({ testLabel = false, fare, options, requestedCurrency, aedRate, searchId, searchEventId, autoBaggage = false, adults, children = 0, infants = 0 }: { testLabel?: boolean; fare: any; options: any[]; requestedCurrency: string | null; aedRate: FxRates; searchId?: string; searchEventId?: string; autoBaggage?: boolean; adults: number; children?: number; infants?: number }) {
   // Customer search tracking: the booking page links its booking to this search (se).
   const linkParams = (o: any) => ({ ...optionLinkParams(o, options), ...(searchEventId ? { se: searchEventId } : {}) });
   const dep = new Date(fare.departureTime);
@@ -529,6 +532,7 @@ function FareCard({ fare, options, requestedCurrency, aedRate, searchId, searchE
           <AirlineLogo className="fare-card-v2-airline-logo" code={airlineCode} name={fare.airlineName} />
           <div className="fare-card-v2-airline-name">{fare.airlineName}</div>
           <div className="fare-card-v2-flight-num">{flightLabel}</div>
+          {testLabel && fare.supplier && <span className={`supplier-test-tag supplier-${String(fare.supplier).toLowerCase()}`} title="Shown only in test mode">{supplierName(fare.supplier)}</span>}
         </div>
 
         {/* Times & duration bar */}
