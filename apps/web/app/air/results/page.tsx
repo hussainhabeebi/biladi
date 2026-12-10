@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-import "../../stays/stays.css";
-import "../air.css";
-import { AirResults } from "../AirViews";
-import { airQueryFrom } from "../../lib/air";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Flight results | BILADI BOOKING", robots: { index: false } };
-
+// Old LiteAPI-only results page. LiteAPI flights are now shown together with the other
+// suppliers on /search (one way) and /search/journey (round trip / multi-city), so old
+// links and open tabs are sent there with the same search.
 export default async function AirResultsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const q = airQueryFrom(await searchParams);
-  if (!q) return <main className="stay-page"><div className="stay-shell"><div className="stay-msg">Please <a href="/#flight-search">start a new flight search</a>.</div></div></main>;
-  return <main className="stay-page"><AirResults q={q} /></main>;
+  const sp = await searchParams;
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) for (const one of Array.isArray(v) ? v : v == null ? [] : [v]) params.append(k, one);
+  const tripType = params.get("tripType");
+  redirect(`${tripType === "ROUNDTRIP" || tripType === "MULTICITY" ? "/search/journey" : "/search"}?${params}`);
 }
