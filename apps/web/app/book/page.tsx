@@ -826,7 +826,7 @@ export default function BookPage() {
           Object.entries(p.bagRequest).filter(([, kg]) => kg).map(([leg, kg]) => ({ passengerIndex: i, legIndex: Number(leg), extraKg: Number(kg) }))),
       } : {}),
       // Akbar round trip / multi-city: every leg's fare, priced again on the server.
-      ...(fare.supplier !== "TRIPJACK" && tripType !== "ONEWAY" ? { priceIds: (new URLSearchParams(window.location.search).get("priceIds") ?? fare.fareId).split(",").filter(Boolean) } : {}),
+      ...(tripType !== "ONEWAY" ? { priceIds: (new URLSearchParams(window.location.search).get("priceIds") ?? fare.fareId).split(",").filter(Boolean) } : {}),
       ...(review ? { reviewBookingId: review.bookingId } : {}),
       ...(useGst && gst.gstNumber.trim() ? { gstInfo: {
         gstNumber: gst.gstNumber.trim().toUpperCase(), registeredName: gst.registeredName.trim(),
@@ -917,6 +917,8 @@ export default function BookPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!fare || submitting || fareExpired || bookingUncertain) return;
+    // TripJack: wait for the price check (it gives the booking session for every flight of the journey).
+    if (reviewLoading && reviewing) { setError("Still checking the fare with the airline — please wait a few seconds and try again."); return; }
     // Names must be real (no TBA / Test) — the airline and TripJack reject placeholders.
     for (const [i, p] of passengers.entries()) {
       const problem = passengerNameProblem(p.firstName, "First name") ?? passengerNameProblem(p.lastName, "Last name") ?? passengerDatesProblem(p);

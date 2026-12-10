@@ -361,7 +361,11 @@ bookDirectRoutes.post("/", zValidator("json", directBookSchema, (result, c) => {
       reviewSummary = stored.summary;
       reviewedPriceIds = stored.priceIds;
     } else try {
-      const review = await client.validateFare(body.fareId);
+      // Round trip / multi-city: TripJack needs every chosen priceId (one per trip), else it answers
+      // "Number of PriceId passed in the review request doesn't match with the requested trips".
+      const ids = body.priceIds?.length ? body.priceIds : [body.fareId];
+      reviewedPriceIds = ids;
+      const review = await client.review(ids);
       bookingSessionId = review.bookingId;
       // TripJack requires paymentInfos.amount = TF from the review response exactly.
       // review.result is already raw.data (unwrapped by validateFare).
