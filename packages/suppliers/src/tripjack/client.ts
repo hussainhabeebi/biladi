@@ -178,10 +178,11 @@ export class TripjackClient {
   }
 
   // Review one or more price IDs (1 one-way / COMBO, 2 domestic return, up to 6 multi-city).
+  // 40s: UAT review for many travellers / several trips often takes 20s+ (gateway allows 45s).
   async review(priceIds: string[]) {
     const requestId = crypto.randomUUID();
     try {
-      const raw = await this.request<any>("/fms/v1/review", { priceIds }, AbortSignal.timeout(20000));
+      const raw = await this.request<any>("/fms/v1/review", { priceIds }, AbortSignal.timeout(40000));
       const result = raw?.data ?? raw?.result ?? raw;
       if (raw?.status?.success === false || result?.status?.success === false || result?.errors?.length) {
         throw reviewFailure(200, raw?.status?.success === false ? raw : result, requestId);
