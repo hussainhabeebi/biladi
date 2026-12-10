@@ -24,6 +24,10 @@ import { browserTracking } from "../../lib/visitor";
 import { NO_CHECKED_BAG_TEXT, carriedBaggage, checkedTag, fareBaggageView } from "../../lib/baggage";
 import { readPrefCurrency } from "../../lib/currency-pref";
 import { convertInr, fetchFxRates, formatIn, type FxRates } from "../../lib/fx";
+import "../../stays/stays.css";
+import "../../air/air.css";
+import { AirResults } from "../../air/AirViews";
+import { airQueryFrom, showSupplierLabels, supplierName } from "../../lib/air";
 
 type Segment = { airline: string; airlineName: string; flightNumber: string; origin: string; destination: string; departureTime: string; arrivalTime: string; duration: number; isReturn?: boolean };
 type Fare = {
@@ -83,6 +87,10 @@ function Journey() {
   for (const key of ["stops", "depBand", "refundable", "baggage", "airlines", "sort"]) searchQuery.delete(key);
   const searchKey = searchQuery.toString();
 
+  // LiteAPI flights (combined return / multi-city fares) shown under the main results.
+  const airQuery = useMemo(() => airQueryFrom(Object.fromEntries(searchQuery.entries())), [searchKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [testLabels, setTestLabels] = useState(false);   // supplier labels while LiteAPI is in test mode
+  useEffect(() => { showSupplierLabels().then(setTestLabels); }, []);
   const [fares, setFares] = useState<Fare[] | null>(null);
   // Prices in the visitor's chosen currency (automatic exchange rates); INR fares otherwise.
   const [fx, setFx] = useState<{ cur: string; rates: FxRates }>({ cur: "INR", rates: {} });
@@ -245,7 +253,7 @@ function Journey() {
           {!combo.length && <p role="status" style={muted}>No matching journey fares. Try resetting the filters.</p>}
           <div style={{ display: "grid", gap: 10 }}>
             {combo.slice(0, limit.COMBO ?? 20).map((f) => (
-              <FareRow show={show} travellers={adults + children + infants} key={f.id} fare={f} selected={comboPick?.id === f.id} onPick={() => { setComboPick(f); setPicked({}); }} showSegments />
+              <FareRow testLabel={testLabels} show={show} travellers={adults + children + infants} key={f.id} fare={f} selected={comboPick?.id === f.id} onPick={() => { setComboPick(f); setPicked({}); }} showSegments />
             ))}
           </div>
           {combo.length > (limit.COMBO ?? 20) && <button style={moreBtn} onClick={() => setLimit((l) => ({ ...l, COMBO: (l.COMBO ?? 20) + 20 }))}>Show more</button>}
@@ -264,7 +272,7 @@ function Journey() {
             {key === "RETURN" && !picked.ONWARD && <p style={muted}>Choose your departure flight first to see Special Return pairings.</p>}
             <div style={{ display: "grid", gap: 10 }}>
               {opts.slice(0, limit[key] ?? 15).map((f) => (
-                <FareRow show={show} travellers={adults + children + infants} key={f.id} fare={f} selected={picked[key]?.id === f.id} onPick={() => pickAndAdvance(key, f)} />
+                <FareRow testLabel={testLabels} show={show} travellers={adults + children + infants} key={f.id} fare={f} selected={picked[key]?.id === f.id} onPick={() => pickAndAdvance(key, f)} />
               ))}
               {!opts.length && <p style={muted}>No matching flights.</p>}
             </div>
@@ -303,11 +311,12 @@ function Journey() {
           ) : null}
         </div>
       )}
+      {airQuery && <AirResults key={searchKey} q={airQuery} embedded />}
     </main>
   );
 }
 
-function FareRow({ fare, selected, onPick, showSegments, travellers = 1, show = money }: { fare: Fare; selected: boolean; onPick: () => void; showSegments?: boolean; travellers?: number; show?: (n: number, cur: string) => string }) {
+function FareRow({ fare, selected, onPick, showSegments, travellers = 1, show = money, testLabel = false }: { testLabel?: boolean; fare: Fare; selected: boolean; onPick: () => void; showSegments?: boolean; travellers?: number; show?: (n: number, cur: string) => string }) {
   const bagTag = checkedTag(fareBaggageView(fare));
   const segs = fare.segments ?? [];
   const outbound = segs.filter((s) => !s.isReturn);
@@ -341,6 +350,7 @@ function FareRow({ fare, selected, onPick, showSegments, travellers = 1, show = 
         </div>
       </div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", fontSize: 11 }}>
+        {testLabel && fare.supplier && <span className={`supplier-test-tag supplier-${fare.supplier.toLowerCase()}`} title="Shown only in test mode">{supplierName(fare.supplier)}</span>}
         {fare.fareIdentifier && <span style={chip(fare.fareIdentifier === "SPECIAL_RETURN" ? "#fef3c7" : "#f1f5f9")}>{FARE_LABEL[fare.fareIdentifier] ?? fare.fareIdentifier}</span>}
         <span style={chip(fare.isRefundable ? "#ecfdf3" : "#f1f5f9")}>{fare.isRefundable ? "Refundable" : "Non-refundable"}</span>
         {bagTag && <span style={chip("#f1f5f9")}>{bagTag === NO_CHECKED_BAG_TEXT ? bagTag : `Check-in ${bagTag}`}</span>}

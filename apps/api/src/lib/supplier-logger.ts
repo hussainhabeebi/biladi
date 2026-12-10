@@ -3,7 +3,7 @@ import { supplierApiLogs } from "@biladibooking/db/schema";
 
 export interface SupplierCallLog {
   tenantId:       string;
-  supplier:       "TRIPJACK" | "RIYA" | "DUFFEL" | "GOOGLE_SERP" | "AKBAR" | "POOMAS" | "MANUAL";
+  supplier:       "TRIPJACK" | "RIYA" | "DUFFEL" | "GOOGLE_SERP" | "AKBAR" | "POOMAS" | "MANUAL" | "LITEAPI";
   endpoint:       string;
   httpStatus?:    number;
   level:          "INFO" | "WARN" | "ERROR";

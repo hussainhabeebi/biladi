@@ -19,11 +19,12 @@ export default function PayHeldFarePage() {
   const [busy, setBusy] = useState(false);
   const [phonePe, setPhonePe] = useState(false);
   const [nomod, setNomod] = useState(true);
+  const [testPay, setTestPay] = useState(false);   // TripJack UAT (test) mode only
 
   useEffect(() => {
     fetch(`${API}/api/payments/config`, { headers: { "x-tenant-slug": "biladi" } })
       .then((r) => r.ok ? r.json() : null)
-      .then((d) => { if (d?.gateways) { setPhonePe(Boolean(d.gateways.PHONEPE)); setNomod(Boolean(d.gateways.NOMOD)); } })
+      .then((d) => { if (d?.gateways) { setPhonePe(Boolean(d.gateways.PHONEPE)); setNomod(Boolean(d.gateways.NOMOD)); setTestPay(Boolean(d.testPay?.TRIPJACK)); } })
       .catch(() => {});
   }, []);
 
@@ -56,6 +57,25 @@ export default function PayHeldFarePage() {
     }
   }
 
+  // TripJack test mode: marks the held booking paid without money; the ticket is issued on TripJack's test server.
+  async function payTest() {
+    if (!ids) return;
+    setBusy(true); setError("");
+    try {
+      const res = await fetch(`${API}/api/payments/test-pay`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-tenant-slug": "biladi", "X-Checkout-Token": ids.t },
+        body: JSON.stringify({ bookingId: ids.b }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(d.error ?? "The test payment didn't go through.");
+      window.location.assign(`/checkout/payment-result?${new URLSearchParams({ bookingId: ids.b, token: ids.t, result: "success" })}`);
+    } catch (e: any) {
+      setError(e.message);
+      setBusy(false);
+    }
+  }
+
   const money = (n: number, cur: string) => { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(n); } catch { return `${cur} ${n}`; } };
   const pax = held ? held.adultCount + held.childCount + held.infantCount : 0;
   const payable = held && held.status === "HELD" && !held.expired;
@@ -80,6 +100,12 @@ export default function PayHeldFarePage() {
         </section>
       )}
       {error && <p role="alert" style={{ color: "#b91c1c" }}>{error}</p>}
+      {payable && testPay && (
+        <button type="button" onClick={() => void payTest()} disabled={busy}
+          style={{ width: "100%", height: 52, border: "2px dashed #b54708", borderRadius: 14, background: "#fff7ed", color: "#b54708", fontSize: 16, fontWeight: 800, cursor: "pointer", marginBottom: 10, opacity: busy ? .7 : 1 }}>
+          {busy ? "Processing…" : "Pay with test wallet (TripJack test mode)"}
+        </button>
+      )}
       {payable && phonePe && held.currency === "INR" && (
         <button type="button" onClick={() => pay("PHONEPE")} disabled={busy}
           style={{ ...payButton, opacity: busy ? .7 : 1, marginBottom: 10 }}>

@@ -13,6 +13,7 @@ import { settingsAdminRoutes }      from "./settings.js";
 import { integrationsAdminRoutes } from "./integrations.js";
 import { hotelsAdminRoutes }       from "./hotels.js";
 import { tripsafeAdminRoutes }     from "./tripsafe.js";
+import { staysAdminRoutes, staySettingsAdminRoutes, airAdminRoutes } from "./stays.js";
 import { apiKeysAdminRoutes }      from "./api-keys.js";
 import { markupAdminRoutes }       from "./markup.js";
 import { supplierLogsAdminRoutes } from "./supplier-logs.js";
@@ -60,10 +61,13 @@ adminRoutes.route("/agent-program", agentProgramAdminRoutes);
 adminRoutes.route("/leadvyne-agents", leadvyneAgentsAdminRoutes);
 adminRoutes.route("/finance",   financeAdminRoutes);
 adminRoutes.route("/settings",      settingsAdminRoutes);
+adminRoutes.route("/integrations/liteapi", staySettingsAdminRoutes);   // full admins only (not a STAFF section)
 adminRoutes.route("/integrations",  integrationsAdminRoutes);
 adminRoutes.route("/flight-sources", flightSourcesAdminRoutes);
 adminRoutes.route("/hotels",        hotelsAdminRoutes);
 adminRoutes.route("/tripsafe",      tripsafeAdminRoutes);
+adminRoutes.route("/stays",         staysAdminRoutes);      // LiteAPI hotel bookings
+adminRoutes.route("/liteapi-flights", airAdminRoutes);     // LiteAPI flight bookings
 adminRoutes.route("/api-keys",       apiKeysAdminRoutes);
 adminRoutes.route("/markup",         markupAdminRoutes);
 adminRoutes.route("/supplier-logs",  supplierLogsAdminRoutes);

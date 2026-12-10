@@ -2935,3 +2935,9 @@ body .site-nav :is(a, summary):focus-visible { outline: 2px solid #101D35; outli
 .bf-cal-nav:hover:not(:disabled) { background: #F4F1EA; }
 @media (max-width: 720px) { .bf-cal-pages { grid-template-columns: minmax(0, 1fr); } .bf-cal-pages > .bf-cal-month + .bf-cal-month { display: none; } }
 @media (prefers-reduced-motion: reduce) { .bf-cal-panel, .bf-cal-backdrop { transition: none !important; } }
+
+/* Supplier label on flight results, shown only while LiteAPI is in test mode */
+.supplier-test-tag { display: inline-block; width: fit-content; align-self: flex-start; margin-top: 4px; padding: 1px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: .02em; vertical-align: middle; background: #eef2ff; color: #3730a3; border: 1px dashed #a5b4fc; }
+.supplier-test-tag.supplier-tripjack { background: #ecfdf3; color: #067647; border-color: #75e0a7; }
+.supplier-test-tag.supplier-liteapi { background: #fff7ed; color: #b54708; border-color: #fdba74; }
+.air-embedded-title .supplier-test-tag { margin: 0 0 0 10px; }

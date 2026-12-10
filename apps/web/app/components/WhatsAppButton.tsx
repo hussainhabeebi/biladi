@@ -6,7 +6,7 @@ import { useT } from "./LangProvider";
 
 // Floating "chat with us" button. Hidden on booking and payment steps so it never
 // covers a Pay / Continue button; elsewhere it is one tap to a real person.
-const HIDDEN_ON = ["/book", "/checkout", "/pay", "/hotels/book", "/insurance/booking", "/search/journey", "/login", "/signup"];
+const HIDDEN_ON = ["/book", "/checkout", "/pay", "/hotels/book", "/insurance/booking", "/search/journey", "/login", "/signup", "/stays/checkout", "/air/checkout"];
 
 export default function WhatsAppButton() {
   const pathname = usePathname() ?? "/";

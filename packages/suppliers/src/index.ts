@@ -53,3 +53,16 @@ export { akbarSsrBaggage, type SsrBaggageResult, type SsrSegmentBaggage } from "
 export { akbarWebSettings, akbarFeaturesFor, akbarSector, type AkbarFeatures, type WebSettingsMap, type FareScope } from "./akbar/websettings.js";
 export { akbarRoundTripSearchBody, akbarRoundTripJourneys, akbarSpecialFarePairs, akbarSpecialFareCombinations, akbarSpecialFarePricerBody, akbarRoundTripPricerBody, type AkbarRoundTripFareType, type AkbarRoundTripPricerLeg } from "./akbar/roundtrip.js";
 export { AkbarAdapter, AKBAR_SEARCH_POLLING, normalizeAkbarRoundTrip, akbarJourneyLegs, normalizeAkbarSearch, normalizeAkbarJourney, akbarJourneys, akbarDurationMinutes } from "./akbar/adapter.js";
+export {
+  LiteApiClient, LiteApiError, isSandboxKey, LITEAPI_NO_AVAILABILITY, LITEAPI_PREBOOK_TIMEOUT, LITEAPI_DATA_BASE, LITEAPI_BOOK_BASE,
+  normalizeStaySearch, normalizeHotelOffers, normalizePrebook, normalizeBooking, normalizeOffer, normalizeCancellation,
+  type LiteApiExchange, type LiteApiRecorder, type StaySearchParams, type StayHotel, type StayOffer, type StayPrebook,
+  type StayBookingResult, type StayCancellation, type LiteApiHolder, type LiteApiGuest, type LiteApiOccupancy,
+} from "./liteapi/client.js";
+export { type FlightSearchParams, type FlightContact, type FlightPassenger } from "./liteapi/client.js";
+export {
+  normalizeFlightSearch, normalizeFlightVerify, normalizeFlightPrebook, normalizeFlightBooking, splitLegs,
+  normalizeBaggage as normalizeAirBaggage, normalizeTerms as normalizeAirTerms, normalizePrice as normalizeAirPrice,
+  type AirSegment, type AirLeg, type AirBaggage, type AirPrice, type AirTerms, type AirOffer, type AirJourney,
+  type AirRequirements, type AirVerify, type AirPrebook, type AirBookingResult,
+} from "./liteapi/flights.js";

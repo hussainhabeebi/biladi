@@ -244,7 +244,7 @@ function getToken(): string {
 }
 
 type PayGateway = "NOMOD" | "PHONEPE";
-type PayMethod = PayGateway | "WALLET";
+type PayMethod = PayGateway | "WALLET" | "TEST";
 
 export default function BookPage() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "https://api.biladibookings.com";
@@ -275,22 +275,24 @@ export default function BookPage() {
   }, []);
   const aedRate = rates.AED ?? null;
   // Online payment methods switched on in Admin (Nomod: cards / AED; PhonePe: UPI, INR only).
-  const [gateways, setGateways] = useState<{ NOMOD: boolean; PHONEPE: boolean; preferred: PayGateway }>({ NOMOD: true, PHONEPE: false, preferred: "PHONEPE" });
+  const [gateways, setGateways] = useState<{ NOMOD: boolean; PHONEPE: boolean; preferred: PayGateway; testTripjack?: boolean }>({ NOMOD: true, PHONEPE: false, preferred: "PHONEPE" });
   const [payMethod, setPayMethod] = useState<PayMethod | null>(null);
   useEffect(() => {
     fetch(`${apiUrl}/api/payments/config`, { headers: { "x-tenant-slug": "biladi" } })
       .then((r) => r.ok ? r.json() : null)
-      .then((d: { defaultGateway?: string; gateways?: Record<string, boolean> } | null) => {
+      .then((d: { defaultGateway?: string; gateways?: Record<string, boolean>; testPay?: { TRIPJACK?: boolean } } | null) => {
         if (!d?.gateways) return;
         const NOMOD = Boolean(d.gateways.NOMOD), PHONEPE = Boolean(d.gateways.PHONEPE);
         // PhonePe is pre-selected whenever it is available.
         const preferred: PayGateway = PHONEPE ? "PHONEPE" : "NOMOD";
-        setGateways({ NOMOD, PHONEPE, preferred });
+        setGateways({ NOMOD, PHONEPE, preferred, testTripjack: Boolean(d.testPay?.TRIPJACK) });
       })
       .catch(() => {});
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
+  // Same traveller already booked on this route and date (checked while names are typed).
+  const [dupTraveller, setDupTraveller] = useState<{ name: string; message: string } | null>(null);
   const [fareExpired, setFareExpired] = useState(false);
   const [confirmation, setConfirmation] = useState<any>(null);
   // Hold now, pay later (when the airline allows it).
@@ -655,8 +657,11 @@ export default function BookPage() {
   const grandTotal = (fare?.totalFare ?? 0) + ssrSum + seatSum;
   const walletUsable = WALLET_ENABLED && Boolean(token) && fare?.currency === "INR" && payCurrency === "INR" && walletBalance !== null;
   const walletCovers = walletUsable && walletBalance! >= grandTotal && grandTotal > 0;
-  const method: PayMethod = payMethod === "WALLET" && walletCovers ? "WALLET" : gateway;
+  // Test wallet: TripJack fares while TripJack is on its UAT (test) server — no money is taken.
+  const testPayUsable = Boolean(gateways.testTripjack && fare?.supplier?.toUpperCase() === "TRIPJACK");
   const onlineAvailable = phonePeUsable || gateways.NOMOD;
+  const method: PayMethod = payMethod === "WALLET" && walletCovers ? "WALLET"
+    : testPayUsable && (payMethod === "TEST" || !payMethod) ? "TEST" : gateway;
 
   // A new fare session invalidates the seat map and any seats picked from it.
   useEffect(() => {
@@ -737,9 +742,23 @@ export default function BookPage() {
     window.location.assign(`/checkout/payment-result?${q}`);
   }
 
+  // TripJack test mode: marks the booking paid (no money) and the normal ticketing runs.
+  async function payWithTestWallet(bookingId: string, checkoutToken: string) {
+    const res = await fetch(`${apiUrl}/api/payments/test-pay`, {
+      method:  "POST",
+      headers: { "Content-Type": "application/json", "x-tenant-slug": "biladi", "X-Checkout-Token": checkoutToken },
+      body:    JSON.stringify({ bookingId }),
+    }).catch(() => null);
+    const data = res ? await res.json().catch(() => ({})) as { error?: string } : {};
+    if (!res?.ok) throw new Error(`Your booking is saved but the test payment didn't go through${data.error ? ` (${data.error})` : ""}. Try again or choose another payment method.`);
+    const q = new URLSearchParams({ bookingId, token: checkoutToken, result: "success" });
+    window.location.assign(`/checkout/payment-result?${q}`);
+  }
+
   // Pays a saved booking with the method selected under "Pay with".
   async function payBooking(bookingId: string, checkoutToken: string) {
-    if (method === "WALLET") await payWithWallet(bookingId, checkoutToken);
+    if (method === "TEST") await payWithTestWallet(bookingId, checkoutToken);
+    else if (method === "WALLET") await payWithWallet(bookingId, checkoutToken);
     else await startOnlinePayment(bookingId, checkoutToken);
   }
 
@@ -807,7 +826,7 @@ export default function BookPage() {
           Object.entries(p.bagRequest).filter(([, kg]) => kg).map(([leg, kg]) => ({ passengerIndex: i, legIndex: Number(leg), extraKg: Number(kg) }))),
       } : {}),
       // Akbar round trip / multi-city: every leg's fare, priced again on the server.
-      ...(fare.supplier !== "TRIPJACK" && tripType !== "ONEWAY" ? { priceIds: (new URLSearchParams(window.location.search).get("priceIds") ?? fare.fareId).split(",").filter(Boolean) } : {}),
+      ...(tripType !== "ONEWAY" ? { priceIds: (new URLSearchParams(window.location.search).get("priceIds") ?? fare.fareId).split(",").filter(Boolean) } : {}),
       ...(review ? { reviewBookingId: review.bookingId } : {}),
       ...(useGst && gst.gstNumber.trim() ? { gstInfo: {
         gstNumber: gst.gstNumber.trim().toUpperCase(), registeredName: gst.registeredName.trim(),
@@ -874,9 +893,32 @@ export default function BookPage() {
     }
   }
 
+  // Airlines refuse a second booking for the same traveller on the same route and date, so
+  // check while the names are typed (not after payment). Debounced; failures never block.
+  const dupKey = fare ? `${fare.origin}|${fare.destination}|${fare.departureTime?.slice(0, 10)}|${passengers.map((p) => `${p.firstName.trim()} ${p.lastName.trim()}`).join(",")}` : "";
+  useEffect(() => {
+    if (!fare || confirmation) return;
+    const names = passengers.map((p) => `${p.firstName.trim()} ${p.lastName.trim()}`).filter((n) => n.length >= 3 && n.includes(" "));
+    if (!names.length) { setDupTraveller(null); return; }
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`${apiUrl}/api/book/check-travellers`, {
+        method: "POST", signal: ctl.signal,
+        headers: { "Content-Type": "application/json", "x-tenant-slug": "biladi" },
+        body: JSON.stringify({ origin: fare.origin, destination: fare.destination, departureDate: fare.departureTime.slice(0, 10), names }),
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d: { duplicate?: string | null; message?: string } | null) => setDupTraveller(d?.duplicate ? { name: d.duplicate, message: d.message ?? `${d.duplicate} already has a booking on this route and date.` } : null))
+        .catch(() => {});
+    }, 700);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [dupKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!fare || submitting || fareExpired || bookingUncertain) return;
+    // TripJack: wait for the price check (it gives the booking session for every flight of the journey).
+    if (reviewLoading && reviewing) { setError("Still checking the fare with the airline — please wait a few seconds and try again."); return; }
     // Names must be real (no TBA / Test) — the airline and TripJack reject placeholders.
     for (const [i, p] of passengers.entries()) {
       const problem = passengerNameProblem(p.firstName, "First name") ?? passengerNameProblem(p.lastName, "Last name") ?? passengerDatesProblem(p);
@@ -889,6 +931,7 @@ export default function BookPage() {
         : null;
       if (problem) { setError(problem); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     }
+    if (dupTraveller && !pendingPayment) { setError(dupTraveller.message); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     const bagProblem = baggageChoiceProblem();
     if (bagProblem) { setError(bagProblem); setReviewing(false); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (!reviewing) { setReviewing(true); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -1118,6 +1161,11 @@ export default function BookPage() {
             <span>👤</span>
             <div><h2>Traveller details</h2><p>Enter details exactly as on your passport.</p></div>
           </div>
+          {dupTraveller && (
+            <p role="alert" style={{ margin: "0 0 12px", padding: "10px 12px", borderRadius: 10, background: "#fef2f2", border: "1px solid #fecaca", color: "#991b1b", fontSize: 14 }}>
+              ⚠ {dupTraveller.message}
+            </p>
+          )}
           {passengers.map((p, i) => (
             <div className="pax" key={i}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12, flexWrap: "wrap" }}>
@@ -1370,6 +1418,7 @@ export default function BookPage() {
 
         {reviewing && !bookingUncertain && (() => {
           const options: { id: PayMethod; label: string; hint: string; disabled?: boolean }[] = [];
+          if (testPayUsable) options.push({ id: "TEST", label: "Test wallet (test mode only)", hint: "TripJack test booking: issues a test ticket, no money is taken" });
           if (phonePeUsable) options.push({ id: "PHONEPE", label: "UPI / Cards / Net banking", hint: "Secure online payment" });
           if (walletUsable) options.push({
             id: "WALLET", label: "BILADI BOOKING wallet",
@@ -1412,8 +1461,8 @@ export default function BookPage() {
           {/* Payment step: one generic blue PAYMENT button (no provider or wallet names). It submits
               the form exactly as before, so the selected method's existing payment flow runs. */}
           <button className={(reviewing || pendingPayment) && !bookingUncertain ? "payNow" : undefined}
-            disabled={!fare || submitting || fareExpired || bookingUncertain || (reviewing && !onlineAvailable && method !== "WALLET")}>
-            {submitting ? (method === "WALLET" && reviewing ? "Processing payment…" : pendingPayment ? "Opening payment…" : "Checking availability…") : bookingUncertain ? "Contact support to check status" : reviewing || pendingPayment ? "PAYMENT" : "Review booking"}
+            disabled={!fare || submitting || fareExpired || bookingUncertain || (reviewing && !onlineAvailable && method !== "WALLET" && method !== "TEST")}>
+            {submitting ? ((method === "WALLET" || method === "TEST") && reviewing ? "Processing payment…" : pendingPayment ? "Opening payment…" : "Checking availability…") : bookingUncertain ? "Contact support to check status" : reviewing || pendingPayment ? "PAYMENT" : "Review booking"}
           </button>
         </div>
       </form>

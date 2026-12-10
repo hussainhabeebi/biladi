@@ -15,6 +15,7 @@ import { optionalAgent } from "../lib/agent-markup.js";
 import { resolveAgentNumber } from "../lib/agent-number.js";
 import { AgentBlocked, agentPricing, assertAgentCanBook } from "../lib/agent-program.js";
 import { bookings, bookingPassengers } from "@biladibooking/db/schema";
+import { duplicateMessage, findDuplicateTraveller } from "../lib/duplicate-traveller.js";
 import { and, eq } from "drizzle-orm";
 import type { Env, Variables } from "../types.js";
 import { collectExchanges, persistExchanges, persistInBackground, type ExchangeCollector } from "../lib/api-exchanges.js";
@@ -261,6 +262,23 @@ bookDirectRoutes.get("/held/:id", async (c) => {
   return c.json({ booking: { ...b, totalAmount: Number(b.totalAmount), expired } });
 });
 
+// ── POST /api/book/check-travellers ─────────────────────────────────────────
+// Called while the customer types traveller names: is one of them already booked on this
+// route and date? (Airlines refuse the second booking, so say it now, not after payment.)
+bookDirectRoutes.post("/check-travellers", zValidator("json", z.object({
+  origin: z.string().regex(/^[A-Za-z]{3}$/), destination: z.string().regex(/^[A-Za-z]{3}$/),
+  departureDate: z.string().date(), names: z.array(z.string().trim().min(3).max(120)).min(1).max(18),
+})), async (c) => {
+  const ip = c.req.header("cf-connecting-ip") ?? "x";
+  const key = `dupcheck_rl:${c.get("tenantId")}:${ip}:${new Date().toISOString().slice(0, 13)}`;
+  const used = Number(await c.env.SESSIONS_KV.get(key).catch(() => null) ?? 0);
+  if (used >= 120) return c.json({ duplicate: null, limited: true });
+  c.executionCtx.waitUntil(c.env.SESSIONS_KV.put(key, String(used + 1), { expirationTtl: 3700 }).catch(() => {}));
+  const b = c.req.valid("json");
+  const name = await findDuplicateTraveller(c.get("db"), c.get("tenantId"), b);
+  return c.json({ duplicate: name, ...(name ? { message: duplicateMessage(name) } : {}) });
+});
+
 bookDirectRoutes.post("/", zValidator("json", directBookSchema, (result, c) => {
   if (!result.success) {
     const nameIssue = result.error.issues.find((i) => i.path.includes("firstName") || i.path.includes("lastName"))
@@ -295,6 +313,13 @@ bookDirectRoutes.post("/", zValidator("json", directBookSchema, (result, c) => {
       throw err;
     }
   }
+
+  // Same traveller already booked on this route and date: stop before review / payment.
+  const duplicate = await findDuplicateTraveller(db, tenantId, {
+    origin: body.origin, destination: body.destination, departureDate: body.departureDate,
+    names: body.passengers.map((p) => `${p.firstName.trim()} ${p.lastName.trim()}`),
+  }).catch(() => null);
+  if (duplicate) return c.json({ error: duplicateMessage(duplicate), errorCode: "DUPLICATE_TRAVELLER", requestId }, 409);
 
   if (isOfflineSupplier(body.supplier)) {
     return bookOfflineFare(c, body, body.supplier, { customerId, agent, leadAgentTag, requestId });
@@ -336,7 +361,11 @@ bookDirectRoutes.post("/", zValidator("json", directBookSchema, (result, c) => {
       reviewSummary = stored.summary;
       reviewedPriceIds = stored.priceIds;
     } else try {
-      const review = await client.validateFare(body.fareId);
+      // Round trip / multi-city: TripJack needs every chosen priceId (one per trip), else it answers
+      // "Number of PriceId passed in the review request doesn't match with the requested trips".
+      const ids = body.priceIds?.length ? body.priceIds : [body.fareId];
+      reviewedPriceIds = ids;
+      const review = await client.review(ids);
       bookingSessionId = review.bookingId;
       // TripJack requires paymentInfos.amount = TF from the review response exactly.
       // review.result is already raw.data (unwrapped by validateFare).

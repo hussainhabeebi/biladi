@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     page("/", 1, "daily"),
     page("/services", 0.9, "weekly"),
+    page("/stays", 0.8, "weekly"),
     // One entry per service quote form (Umrah hotels, transfers, car rental…).
     ...SERVICES.filter((s) => !s.href).map((s) => page(`/services?type=${s.key}`, 0.8, "weekly")),
     page("/faq", 0.7, "monthly"),

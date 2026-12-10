@@ -5,7 +5,7 @@ import { bookDirectRoutes } from "../src/routes/book.js";
 import { bookings, bookingPassengers, payments, markupRules } from "@biladibooking/db/schema";
 
 const input = { fareId: "fare-1", supplier: "TRIPJACK", passengers: [{ type: "ADULT", firstName: "Arun", lastName: "Kumar" }], contactEmail: "test@example.com", contactPhone: "+919999999999", origin: "COK", destination: "BLR", departureDate: "2026-10-10", totalFare: 99999, currency: "INR" };
-async function request(total: unknown, cached = true, extras = false) {
+async function request(total: unknown, cached = true, extras = false, more: Record<string, unknown> = {}) {
   const writes: { table: unknown; value: any }[] = [];
   const kvWrites: string[] = [];
   const summary = { bookingId: "review-1", totalFare: total, currency: "INR", fareIdentifiers: ["PUBLISHED"], conditions: { seatApplicable: true, dobRequired: { ADULT: false } }, segments: [{ key: "S1", ssr: { baggage: [{ code: "B5", amount: 200 }], meal: [{ code: "M1", amount: 50 }], extra: [] } }] };
@@ -21,7 +21,7 @@ async function request(total: unknown, cached = true, extras = false) {
   app.use("*", async (c, next) => { c.set("tenantId" as never, "tenant-1" as never); c.set("tenant" as never, { supplierConfigs: [] } as never); c.set("db" as never, db as never); await next(); });
   app.route("/book", bookDirectRoutes);
   const passenger = extras ? { ...input.passengers[0], ssr: { baggage: [{ key: "S1", code: "B5" }], meal: [{ key: "S1", code: "M1" }], seat: [{ key: "S1", code: "1A" }] } } : input.passengers[0];
-  const res = await app.request("/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, passengers: [passenger], ...(cached ? { reviewBookingId: "review-1" } : {}) }) }, env);
+  const res = await app.request("/book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...input, passengers: [passenger], ...(cached ? { reviewBookingId: "review-1" } : {}), ...more }) }, env);
   return { res, data: await res.json() as any, writes, kvWrites };
 }
 
@@ -79,4 +79,17 @@ test("valid fresh review continues with its authoritative total", async (t) => {
   const { res, data } = await request(1000, false);
   assert.equal(res.status, 201);
   assert.equal(data.amount, 1075);
+});
+
+test("fresh review of a round trip / multi-city sends every chosen priceId", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const sent: any[] = [];
+  globalThis.fetch = async (url: any, init?: any) => {
+    if (String(url).includes("/fms/v1/review")) sent.push(JSON.parse(init.body));
+    return Response.json({ bookingId: "review-1", status: { success: true }, totalPriceInfo: { totalFareDetail: { fC: { TF: 1000 } } } });
+  };
+  const { res } = await request(1000, false, false, { tripType: "MULTICITY", priceIds: ["fare-1", "fare-2", "fare-3"] });
+  assert.equal(res.status, 201);
+  assert.deepEqual(sent[0].priceIds, ["fare-1", "fare-2", "fare-3"]);
 });

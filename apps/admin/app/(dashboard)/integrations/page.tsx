@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { API, apiHeaders } from "@/lib/api";
 import { HotelCitySync } from "./HotelCitySync";
 import { AkbarIntegration } from "./AkbarIntegration";
+import { LiteApiIntegration } from "./LiteApiIntegration";
 
 type Env = "UAT" | "PRODUCTION";
 
@@ -125,6 +126,9 @@ export default function IntegrationsPage() {
         Configure external API suppliers: TripJack (flights, insurance + cabs), Akbar Travels (flights), Duffel (flights), and Google Flights SERP. Admin → Suppliers shows which sources customer search is using.
       </p>
 
+      {/* ── LiteAPI (hotels) ──────────────────────────────────────── */}
+      <LiteApiIntegration />
+
       {/* ── SERP ──────────────────────────────────────────────────── */}
       <Section color="#ea4335" title="Google Flights SERP" badge="serpapi.com · indicative only">
         <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16, lineHeight: 1.6 }}>
@@ -226,7 +230,7 @@ export default function IntegrationsPage() {
             <div>
               <Label>Environment</Label>
               <select value={tj.env} onChange={(e) => setTj((s) => ({ ...s, env: e.target.value as Env }))} style={inputStyle}>
-                <option value="UAT">UAT (Sandbox) — uat.tripjack.com</option>
+                <option value="UAT">UAT (Sandbox) — apitest.tripjack.com</option>
                 <option value="PRODUCTION">Production — api.tripjack.com</option>
               </select>
               <p style={hint}>Switch to Production after UAT certification.</p>
@@ -290,7 +294,7 @@ export default function IntegrationsPage() {
             ["SERP_API_KEY",       "serpapi.com key — enables Google Flights trial for anonymous users"],
             ["DUFFEL_API_KEY",     "duffel_test_... for sandbox · duffel_live_... for production"],
             ["TRIPJACK_API_KEY",   "TripJack partner API key (shared for TripSafe + Cabs)"],
-            ["TRIPJACK_API_BASE_URL", "https://uat.tripjack.com (UAT) or https://api.tripjack.com (Prod)"],
+            ["TRIPJACK_API_BASE_URL", "https://proxy.biladibookings.com — the TripJack gateway (fixed, whitelisted IP); the gateway itself points to TripJack UAT or production"],
             ["AKBAR_GATEWAY_KEY",  "Same value as BILADI_GATEWAY_KEY on the Akbar gateway (Coolify)"],
           ].map(([k, d]) => (
             <div key={k} style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
