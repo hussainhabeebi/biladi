@@ -88,6 +88,30 @@ switched to Production.
 
 Later, with the real payment gateway (Moyasar): card payment → ticket, and refunds.
 
+## H. Booking accepted but ticket not issued yet (PENDING)
+
+**Success on UAT looks like this:** status **CONFIRMED**, PNR **TESTPNR** (TripJack's dummy test
+PNR) and **no ticket number** — real PNRs and ticket numbers only come from the production account.
+Use CONFIRMED / TESTPNR bookings for the certification ZIPs; if a booking was PENDING when its ZIP
+was downloaded, click "Fetch booking details from TripJack" and download the ZIP again once it is
+CONFIRMED.
+
+On TripJack's test server some bookings are ticketed at once and some stay **PENDING** (TripJack
+is still waiting for the airline). This depends on the airline (low-cost carriers often stay
+pending on UAT), on TripJack's test server and on the test account's credit. Use a new test
+passenger name for every booking — the same name on the same flight and date is rejected as a
+**duplicate booking** by TripJack / the airline.
+
+| # | Test | Steps | Expected |
+|---|---|---|---|
+| H1 | Customer screen | Pay with Test wallet on a fare that stays PENDING | "Booking received — your ticket is being issued; the e-ticket with your airline PNR will be emailed once the airline confirms it" (no error, no second payment) |
+| H2 | Admin view | Admin → Bookings → the booking → Booking error log | "Booking accepted by TripJack but no PNR yet"; booking-details checks show order status PENDING |
+| H3 | Manual re-check | Booking error log → **Fetch booking details from TripJack** (after 5–10 min) | Still PENDING: warning logged, nothing breaks. Ticketed: PNR + ticket numbers saved, red message cleared |
+| H4 | E-ticket after late ticketing | When H3 finds the PNR | Customer gets the e-ticket email (Admin → Settings → Email → Recent emails: type booking, sent) |
+| H5 | My Trips while pending | Website → My Trips / Find my booking | Booking shown as being confirmed, without a PNR yet |
+| H6 | Duplicate | Book the same flight + date again with the same passenger names | TripJack / airline refuses: duplicate booking; no second ticket |
+| H7 | Compare airlines | Book one full-service airline (e.g. Air India) and one low-cost airline (e.g. IndiGo) | Note which is ticketed at once and which stays PENDING; ask TripJack support about bookings pending for hours |
+
 ## Common errors
 
 | What you see | Usual cause |
@@ -97,3 +121,5 @@ Later, with the real payment gateway (Moyasar): card payment → ticket, and ref
 | 401 / 403 / "Access Denied" from TripJack | IP not whitelisted, IPv6 used, or wrong API key |
 | 404 "UNSUPPORTED_TRIPJACK_ROUTE" | Gateway outdated — redeploy it from `main` |
 | No TripJack call in API Logs | "Enable TripJack flight search" is off in Admin |
+| "Duplicate booking" | Same passenger name already booked on that flight and date — use new test names |
+| Booked but PENDING for hours | TripJack UAT didn't ticket it (airline / test credit) — ask TripJack support with the TripJack booking ID |
